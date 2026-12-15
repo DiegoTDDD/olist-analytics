@@ -1,0 +1,161 @@
+table Orders
+	lineageTag: 5157cbd4-89af-5882-bd5d-668fb589b366
+
+	column 'Order ID'
+		dataType: string
+		lineageTag: 7e7f2c0b-9d5d-523e-9ce0-6a8ceea85d45
+		summarizeBy: none
+		sourceColumn: order_id
+
+		annotation SummarizationSetBy = User
+
+	column 'Customer ID'
+		dataType: string
+		lineageTag: 4aff79ae-d41e-525b-a828-c1249a8ebd3e
+		summarizeBy: none
+		sourceColumn: customer_id
+		isHidden
+
+		annotation SummarizationSetBy = User
+
+	column Status
+		dataType: string
+		lineageTag: 8b09b55e-ab49-52ed-ab3c-9dbabfbb069f
+		summarizeBy: none
+		sourceColumn: status
+
+		annotation SummarizationSetBy = User
+
+	column 'Purchase date'
+		dataType: dateTime
+		formatString: yyyy-mm-dd
+		lineageTag: dc3a2950-2ac9-5d75-8236-da3a83c54083
+		summarizeBy: none
+		sourceColumn: purchase_date
+
+		annotation SummarizationSetBy = User
+
+	column 'Amount paid'
+		dataType: decimal
+		formatString: \R$ #,0.00
+		lineageTag: 4711ab70-04d9-59f5-b4ce-7af159659057
+		summarizeBy: sum
+		sourceColumn: total_payment_value
+
+		annotation SummarizationSetBy = User
+
+	column Installments
+		dataType: int64
+		formatString: 0
+		lineageTag: 32d0393c-ac9e-5349-9cf9-33c43bb106a2
+		summarizeBy: sum
+		sourceColumn: max_installments
+
+		annotation SummarizationSetBy = User
+
+	column Items
+		dataType: int64
+		formatString: 0
+		lineageTag: f6a089d4-f6a9-5c53-8978-97e306b9426e
+		summarizeBy: sum
+		sourceColumn: item_count
+
+		annotation SummarizationSetBy = User
+
+	column 'Item value'
+		dataType: decimal
+		formatString: \R$ #,0.00
+		lineageTag: d462442d-ed5b-5f91-aa12-f6570a7dd0e6
+		summarizeBy: sum
+		sourceColumn: total_item_price
+
+		annotation SummarizationSetBy = User
+
+	column Freight
+		dataType: decimal
+		formatString: \R$ #,0.00
+		lineageTag: 17cee675-af2f-5b8d-99ce-1ef0c97467fe
+		summarizeBy: sum
+		sourceColumn: total_freight
+
+		annotation SummarizationSetBy = User
+
+	column Rating
+		dataType: int64
+		formatString: 0
+		lineageTag: 9c0cba4a-f131-530e-b5ee-0413d9c8fcd2
+		summarizeBy: sum
+		sourceColumn: review_score
+
+		annotation SummarizationSetBy = User
+
+	column 'Days to delivery'
+		dataType: int64
+		formatString: 0
+		lineageTag: 63203e1c-6b92-5618-939f-00ea9c982e61
+		summarizeBy: sum
+		sourceColumn: delivery_days
+
+		annotation SummarizationSetBy = User
+
+	column 'Days late'
+		dataType: int64
+		formatString: 0
+		lineageTag: 2109dae5-066a-5add-89c6-04b7c2b35f53
+		summarizeBy: sum
+		sourceColumn: delay_days
+
+		annotation SummarizationSetBy = User
+
+	column Late
+		dataType: boolean
+		lineageTag: 501842d5-a3ef-5ba0-93af-bb475293f818
+		summarizeBy: none
+		sourceColumn: is_delayed
+
+		annotation SummarizationSetBy = User
+
+	column 'Delay band' = ```
+		VAR d = Orders[Days late]
+		RETURN
+		    SWITCH (
+		        TRUE (),
+		        ISBLANK ( d ), "Not delivered",
+		        d <= 0, "On time",
+		        d >= 11, "11+ days",
+		        d = 1, "1 day",
+		        FORMAT ( d, "0" ) & " days"
+		    )
+		```
+		dataType: string
+		lineageTag: 37271e6b-6b36-5b27-a25e-55ef5e796b2e
+		summarizeBy: none
+		sortByColumn: 'Delay band order'
+
+		annotation SummarizationSetBy = User
+
+	column 'Delay band order' = ```
+		VAR d = Orders[Days late]
+		RETURN SWITCH ( TRUE (), ISBLANK ( d ), 99, d <= 0, 0, d >= 11, 11, d )
+		```
+		dataType: int64
+		formatString: 0
+		lineageTag: 865c9ddc-ccc5-57a7-95d8-562e23a12150
+		summarizeBy: none
+		isHidden
+
+		annotation SummarizationSetBy = User
+
+	partition Orders = m
+		mode: import
+		source =
+				let
+				    File = if Text.StartsWith ( DataFolder, "http" )
+				        then Binary.Buffer ( Web.Contents ( DataFolder & "/fct_orders.parquet" ) )
+				        else File.Contents ( DataFolder & "\fct_orders.parquet" ),
+				    Source = Parquet.Document ( File ),
+				    Typed = Table.TransformColumnTypes ( Source, {{"order_id", type text}, {"customer_id", type text}, {"status", type text}, {"purchase_date", type date}, {"total_payment_value", Currency.Type}, {"max_installments", Int64.Type}, {"item_count", Int64.Type}, {"total_item_price", Currency.Type}, {"total_freight", Currency.Type}, {"review_score", Int64.Type}, {"delivery_days", Int64.Type}, {"delay_days", Int64.Type}, {"is_delayed", type logical}} )
+				in
+				    Typed
+
+	annotation PBI_ResultType = Table

@@ -1,0 +1,96 @@
+table Products
+	lineageTag: 1ea9ff84-9d3e-558c-ab84-7f48f9dcac2f
+
+	column 'Product ID'
+		dataType: string
+		lineageTag: 95bbfdd5-b57b-54bd-bea4-210215d5bcfb
+		summarizeBy: none
+		sourceColumn: product_id
+		isHidden
+
+		annotation SummarizationSetBy = User
+
+	column 'Category source'
+		dataType: string
+		lineageTag: eea66485-8271-5278-a0df-f8f0825ee976
+		summarizeBy: none
+		sourceColumn: product_category_name
+		isHidden
+
+		annotation SummarizationSetBy = User
+
+	column 'Category (Portuguese)'
+		dataType: string
+		lineageTag: e06bcbc8-d908-543a-a1ee-22023ad6b452
+		summarizeBy: none
+		sourceColumn: category_name_pt
+		isHidden
+
+		annotation SummarizationSetBy = User
+
+	column Category
+		dataType: string
+		lineageTag: 85a057a5-9956-5006-b7d2-1754bdf717a1
+		summarizeBy: none
+		sourceColumn: category_name_english
+
+		annotation SummarizationSetBy = User
+
+	column 'Weight (g)'
+		dataType: int64
+		formatString: #,0
+		lineageTag: 8e0a318a-7945-5258-aa4f-b4e964d598db
+		summarizeBy: sum
+		sourceColumn: product_weight_g
+
+		annotation SummarizationSetBy = User
+
+	column 'Length (cm)'
+		dataType: int64
+		formatString: 0
+		lineageTag: 7f184d35-a2f7-5aa3-bd8f-cad7a88c469a
+		summarizeBy: sum
+		sourceColumn: product_length_cm
+
+		annotation SummarizationSetBy = User
+
+	column 'Height (cm)'
+		dataType: int64
+		formatString: 0
+		lineageTag: ddf9adb3-aa74-5b0a-97f4-c1ba867f29c6
+		summarizeBy: sum
+		sourceColumn: product_height_cm
+
+		annotation SummarizationSetBy = User
+
+	column 'Width (cm)'
+		dataType: int64
+		formatString: 0
+		lineageTag: 93b56dee-15b0-58bc-8ca9-686593e84680
+		summarizeBy: sum
+		sourceColumn: product_width_cm
+
+		annotation SummarizationSetBy = User
+
+	column Photos
+		dataType: int64
+		formatString: 0
+		lineageTag: e2527cbf-0726-5999-9bf9-839ea9657ef2
+		summarizeBy: sum
+		sourceColumn: product_photos_qty
+
+		annotation SummarizationSetBy = User
+
+	partition Products = m
+		mode: import
+		source =
+				let
+				    File = if Text.StartsWith ( DataFolder, "http" )
+				        then Binary.Buffer ( Web.Contents ( DataFolder & "/dim_products.parquet" ) )
+				        else File.Contents ( DataFolder & "\dim_products.parquet" ),
+				    Source = Parquet.Document ( File ),
+				    Typed = Table.TransformColumnTypes ( Source, {{"product_id", type text}, {"product_category_name", type text}, {"category_name_pt", type text}, {"category_name_english", type text}, {"product_weight_g", Int64.Type}, {"product_length_cm", Int64.Type}, {"product_height_cm", Int64.Type}, {"product_width_cm", Int64.Type}, {"product_photos_qty", Int64.Type}} )
+				in
+				    Typed
+
+	annotation PBI_ResultType = Table

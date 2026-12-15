@@ -1,0 +1,58 @@
+table Customers
+	lineageTag: 69215579-85e0-55f0-9c7b-3b945267e3eb
+
+	column 'Customer ID'
+		dataType: string
+		lineageTag: 756ae999-f07b-5c88-89d9-96d500e2e689
+		summarizeBy: none
+		sourceColumn: customer_id
+		isHidden
+
+		annotation SummarizationSetBy = User
+
+	column 'Customer unique ID'
+		dataType: string
+		lineageTag: 9f31d1e6-7b45-5721-a3d7-367a71e36322
+		summarizeBy: none
+		sourceColumn: customer_unique_id
+
+		annotation SummarizationSetBy = User
+
+	column 'ZIP prefix'
+		dataType: string
+		lineageTag: 66ddb144-f16b-5583-aa66-53d2132b4a81
+		summarizeBy: none
+		sourceColumn: customer_zip_code_prefix
+
+		annotation SummarizationSetBy = User
+
+	column City
+		dataType: string
+		lineageTag: 4238f952-02f8-5818-9f9d-321b2c9f56ea
+		summarizeBy: none
+		sourceColumn: customer_city
+
+		annotation SummarizationSetBy = User
+
+	column State
+		dataType: string
+		lineageTag: 6132df7b-3fc6-5064-a416-2c915b4478c3
+		summarizeBy: none
+		sourceColumn: customer_state
+		dataCategory: StateOrProvince
+
+		annotation SummarizationSetBy = User
+
+	partition Customers = m
+		mode: import
+		source =
+				let
+				    File = if Text.StartsWith ( DataFolder, "http" )
+				        then Binary.Buffer ( Web.Contents ( DataFolder & "/dim_customers.parquet" ) )
+				        else File.Contents ( DataFolder & "\dim_customers.parquet" ),
+				    Source = Parquet.Document ( File ),
+				    Typed = Table.TransformColumnTypes ( Source, {{"customer_id", type text}, {"customer_unique_id", type text}, {"customer_zip_code_prefix", type text}, {"customer_city", type text}, {"customer_state", type text}} )
+				in
+				    Typed
+
+	annotation PBI_ResultType = Table

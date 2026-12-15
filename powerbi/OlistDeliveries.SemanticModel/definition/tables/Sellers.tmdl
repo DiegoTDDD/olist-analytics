@@ -1,0 +1,49 @@
+table Sellers
+	lineageTag: 7e673df4-6765-54e5-a132-432a4b855f17
+
+	column 'Seller ID'
+		dataType: string
+		lineageTag: 0f3801ac-4f77-52eb-bdee-da3a5c1700d8
+		summarizeBy: none
+		sourceColumn: seller_id
+
+		annotation SummarizationSetBy = User
+
+	column 'ZIP prefix'
+		dataType: string
+		lineageTag: 945b3d0c-c88a-549d-acab-48c0d667ca91
+		summarizeBy: none
+		sourceColumn: seller_zip_code_prefix
+
+		annotation SummarizationSetBy = User
+
+	column City
+		dataType: string
+		lineageTag: f35a1bfb-f852-5b48-a5f8-f6fdda9c54be
+		summarizeBy: none
+		sourceColumn: seller_city
+
+		annotation SummarizationSetBy = User
+
+	column 'Seller state'
+		dataType: string
+		lineageTag: 4428d87d-922a-53cd-b892-880b857f49ed
+		summarizeBy: none
+		sourceColumn: seller_state
+		dataCategory: StateOrProvince
+
+		annotation SummarizationSetBy = User
+
+	partition Sellers = m
+		mode: import
+		source =
+				let
+				    File = if Text.StartsWith ( DataFolder, "http" )
+				        then Binary.Buffer ( Web.Contents ( DataFolder & "/dim_sellers.parquet" ) )
+				        else File.Contents ( DataFolder & "\dim_sellers.parquet" ),
+				    Source = Parquet.Document ( File ),
+				    Typed = Table.TransformColumnTypes ( Source, {{"seller_id", type text}, {"seller_zip_code_prefix", type text}, {"seller_city", type text}, {"seller_state", type text}} )
+				in
+				    Typed
+
+	annotation PBI_ResultType = Table

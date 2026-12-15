@@ -2,7 +2,7 @@
 
     python powerbi/build_pbip.py
 
-Writes powerbi/OlistEntregas.pbip with its semantic model (TMDL) and report (PBIR). The model
+Writes powerbi/OlistDeliveries.pbip with its semantic model (TMDL) and report (PBIR). The model
 imports the six Parquet files from data/powerbi/ (written by export_powerbi.py) through the
 DataFolder parameter; open the .pbip in Power BI Desktop, set DataFolder to the absolute path of
 data/powerbi on your machine and refresh.
@@ -21,7 +21,7 @@ from pathlib import Path
 from typing import Any
 
 HERE = Path(__file__).resolve().parent
-NAME = "OlistEntregas"
+NAME = "OlistDeliveries"
 # Where Power BI looks for the Parquet files: a URL or a local folder. Change it in Power BI
 # (Transform data > Edit parameters) or set OLIST_PBI_FOLDER before generating.
 # Default: the committed files on GitHub, so the report refreshes with no setup. A local folder
@@ -54,68 +54,68 @@ Column = tuple[str, str, str, str | None, dict[str, Any]]
 
 # table -> (parquet file, [(column name, source column, dataType, formatString or None, extra props)])
 TABLES: dict[str, tuple[str, list[Column]]] = {
-    "Pedidos": ("fct_orders", [
-        ("ID do pedido", "order_id", "string", None, {}),
-        ("ID do cliente", "customer_id", "string", None, {"isHidden": True}),
+    "Orders": ("fct_orders", [
+        ("Order ID", "order_id", "string", None, {}),
+        ("Customer ID", "customer_id", "string", None, {"isHidden": True}),
         ("Status", "status", "string", None, {}),
-        ("Data da compra", "purchase_date", "dateTime", "dd/mm/yyyy", {}),
-        ("Valor pago", "total_payment_value", "decimal", "\\R$ #,0.00", {}),
-        ("Parcelas", "max_installments", "int64", "0", {}),
-        ("Itens", "item_count", "int64", "0", {}),
-        ("Valor dos itens", "total_item_price", "decimal", "\\R$ #,0.00", {}),
-        ("Frete", "total_freight", "decimal", "\\R$ #,0.00", {}),
-        ("Nota", "review_score", "int64", "0", {}),
-        ("Dias até a entrega", "delivery_days", "int64", "0", {}),
-        ("Dias de atraso", "delay_days", "int64", "0", {}),
-        ("Atrasado", "is_delayed", "boolean", None, {}),
+        ("Purchase date", "purchase_date", "dateTime", "yyyy-mm-dd", {}),
+        ("Amount paid", "total_payment_value", "decimal", "\\R$ #,0.00", {}),
+        ("Installments", "max_installments", "int64", "0", {}),
+        ("Items", "item_count", "int64", "0", {}),
+        ("Item value", "total_item_price", "decimal", "\\R$ #,0.00", {}),
+        ("Freight", "total_freight", "decimal", "\\R$ #,0.00", {}),
+        ("Rating", "review_score", "int64", "0", {}),
+        ("Days to delivery", "delivery_days", "int64", "0", {}),
+        ("Days late", "delay_days", "int64", "0", {}),
+        ("Late", "is_delayed", "boolean", None, {}),
     ]),
-    "Itens": ("fct_order_items", [
-        ("ID do pedido", "order_id", "string", None, {"isHidden": True}),
+    "Items": ("fct_order_items", [
+        ("Order ID", "order_id", "string", None, {"isHidden": True}),
         ("Item", "order_item_id", "int64", "0", {}),
-        ("ID do produto", "product_id", "string", None, {"isHidden": True}),
-        ("ID do vendedor", "seller_id", "string", None, {"isHidden": True}),
+        ("Product ID", "product_id", "string", None, {"isHidden": True}),
+        ("Seller ID", "seller_id", "string", None, {"isHidden": True}),
         ("Status", "status", "string", None, {}),
-        ("Data da compra", "purchase_date", "dateTime", "dd/mm/yyyy", {"isHidden": True}),
-        ("Preço", "price", "decimal", "\\R$ #,0.00", {}),
-        ("Frete", "freight_value", "decimal", "\\R$ #,0.00", {}),
-        ("Atrasado", "is_delayed", "boolean", None, {}),
-        ("Dias de atraso", "delay_days", "int64", "0", {}),
-        ("Nota", "review_score", "int64", "0", {}),
+        ("Purchase date", "purchase_date", "dateTime", "yyyy-mm-dd", {"isHidden": True}),
+        ("Price", "price", "decimal", "\\R$ #,0.00", {}),
+        ("Freight", "freight_value", "decimal", "\\R$ #,0.00", {}),
+        ("Late", "is_delayed", "boolean", None, {}),
+        ("Days late", "delay_days", "int64", "0", {}),
+        ("Rating", "review_score", "int64", "0", {}),
     ]),
-    "Clientes": ("dim_customers", [
-        ("ID do cliente", "customer_id", "string", None, {"isHidden": True}),
-        ("ID único do cliente", "customer_unique_id", "string", None, {}),
-        ("CEP (prefixo)", "customer_zip_code_prefix", "string", None, {}),
-        ("Cidade", "customer_city", "string", None, {}),
-        ("Estado", "customer_state", "string", None, {"dataCategory": "StateOrProvince"}),
+    "Customers": ("dim_customers", [
+        ("Customer ID", "customer_id", "string", None, {"isHidden": True}),
+        ("Customer unique ID", "customer_unique_id", "string", None, {}),
+        ("ZIP prefix", "customer_zip_code_prefix", "string", None, {}),
+        ("City", "customer_city", "string", None, {}),
+        ("State", "customer_state", "string", None, {"dataCategory": "StateOrProvince"}),
     ]),
-    "Produtos": ("dim_products", [
-        ("ID do produto", "product_id", "string", None, {"isHidden": True}),
-        ("Categoria original", "product_category_name", "string", None, {"isHidden": True}),
-        ("Categoria", "category_name_pt", "string", None, {}),
-        ("Categoria (inglês)", "category_name_english", "string", None, {}),
-        ("Peso (g)", "product_weight_g", "int64", "#,0", {}),
-        ("Comprimento (cm)", "product_length_cm", "int64", "0", {}),
-        ("Altura (cm)", "product_height_cm", "int64", "0", {}),
-        ("Largura (cm)", "product_width_cm", "int64", "0", {}),
-        ("Fotos", "product_photos_qty", "int64", "0", {}),
+    "Products": ("dim_products", [
+        ("Product ID", "product_id", "string", None, {"isHidden": True}),
+        ("Category source", "product_category_name", "string", None, {"isHidden": True}),
+        ("Category (Portuguese)", "category_name_pt", "string", None, {"isHidden": True}),
+        ("Category", "category_name_english", "string", None, {}),
+        ("Weight (g)", "product_weight_g", "int64", "#,0", {}),
+        ("Length (cm)", "product_length_cm", "int64", "0", {}),
+        ("Height (cm)", "product_height_cm", "int64", "0", {}),
+        ("Width (cm)", "product_width_cm", "int64", "0", {}),
+        ("Photos", "product_photos_qty", "int64", "0", {}),
     ]),
-    "Vendedores": ("dim_sellers", [
-        ("ID do vendedor", "seller_id", "string", None, {}),
-        ("CEP (prefixo)", "seller_zip_code_prefix", "string", None, {}),
-        ("Cidade", "seller_city", "string", None, {}),
-        ("Estado do vendedor", "seller_state", "string", None, {"dataCategory": "StateOrProvince"}),
+    "Sellers": ("dim_sellers", [
+        ("Seller ID", "seller_id", "string", None, {}),
+        ("ZIP prefix", "seller_zip_code_prefix", "string", None, {}),
+        ("City", "seller_city", "string", None, {}),
+        ("Seller state", "seller_state", "string", None, {"dataCategory": "StateOrProvince"}),
     ]),
-    "Calendário": ("dim_dates", [
-        ("Data", "date_day", "dateTime", "dd/mm/yyyy", {"isKey": True}),
-        ("Ano", "year", "int64", "0", {"summarizeBy": "none"}),
-        ("Trimestre", "quarter", "int64", "0", {"summarizeBy": "none"}),
-        ("Mês nº", "month", "int64", "0", {"summarizeBy": "none", "isHidden": True}),
-        ("Dia", "day", "int64", "0", {"summarizeBy": "none"}),
-        ("Dia da semana nº", "day_of_week", "int64", "0", {"summarizeBy": "none", "isHidden": True}),
-        ("Dia da semana (inglês)", "day_name", "string", None, {"isHidden": True}),
-        ("Mês (inglês)", "month_name", "string", None, {"isHidden": True}),
-        ("Fim de semana", "is_weekend", "boolean", None, {}),
+    "Calendar": ("dim_dates", [
+        ("Date", "date_day", "dateTime", "yyyy-mm-dd", {"isKey": True}),
+        ("Year", "year", "int64", "0", {"summarizeBy": "none"}),
+        ("Quarter", "quarter", "int64", "0", {"summarizeBy": "none"}),
+        ("Month number", "month", "int64", "0", {"summarizeBy": "none", "isHidden": True}),
+        ("Day", "day", "int64", "0", {"summarizeBy": "none"}),
+        ("Weekday number", "day_of_week", "int64", "0", {"summarizeBy": "none", "isHidden": True}),
+        ("Weekday name", "day_name", "string", None, {"isHidden": True}),
+        ("Month name", "month_name", "string", None, {"isHidden": True}),
+        ("Weekend", "is_weekend", "boolean", None, {}),
     ]),
 }  # fmt: skip
 
@@ -124,104 +124,104 @@ M_TYPES = {"string": "type text", "dateTime": "type date", "decimal": "Currency.
 
 # table -> [(name, DAX, dataType, formatString, extra props)]
 CALC_COLUMNS: dict[str, list[Column]] = {
-    "Pedidos": [
-        ("Faixa de atraso", """
-VAR d = Pedidos[Dias de atraso]
+    "Orders": [
+        ("Delay band", """
+VAR d = Orders[Days late]
 RETURN
     SWITCH (
         TRUE (),
-        ISBLANK ( d ), "Não entregue",
-        d <= 0, "No prazo",
-        d >= 11, "11+ dias",
-        d = 1, "1 dia",
-        FORMAT ( d, "0" ) & " dias"
-    )""", "string", None, {"sortByColumn": "Faixa ordem"}),
-        ("Faixa ordem", """
-VAR d = Pedidos[Dias de atraso]
+        ISBLANK ( d ), "Not delivered",
+        d <= 0, "On time",
+        d >= 11, "11+ days",
+        d = 1, "1 day",
+        FORMAT ( d, "0" ) & " days"
+    )""", "string", None, {"sortByColumn": "Delay band order"}),
+        ("Delay band order", """
+VAR d = Orders[Days late]
 RETURN SWITCH ( TRUE (), ISBLANK ( d ), 99, d <= 0, 0, d >= 11, 11, d )""", "int64", "0",
          {"isHidden": True, "summarizeBy": "none"}),
     ],
-    "Calendário": [
-        ("Ano-mês", "'Calendário'[Ano] * 100 + 'Calendário'[Mês nº]", "int64", "0",
+    "Calendar": [
+        ("Year-month", "'Calendar'[Year] * 100 + 'Calendar'[Month number]", "int64", "0",
          {"isHidden": True, "summarizeBy": "none"}),
-        ("Mês", 'FORMAT ( \'Calendário\'[Data], "mmm/yy" )', "string", None, {"sortByColumn": "Ano-mês"}),
+        ("Month", 'FORMAT ( \'Calendar\'[Date], "mmm/yy" )', "string", None, {"sortByColumn": "Year-month"}),
     ],
 }  # fmt: skip
 
-DELIVERED = 'Pedidos[Status] = "delivered"'
+DELIVERED = 'Orders[Status] = "delivered"'
 
 # (name, DAX, formatString, display folder, description)
 MEASURES = [
-    ("Faturamento", "SUM ( Pedidos[Valor pago] )", "\\R$ #,0", "Vendas",
-     "Soma do valor pago pelos pedidos, todas as formas de pagamento."),
-    ("Pedidos (qtd)", "COUNTROWS ( Pedidos )", "#,0", "Vendas", "Quantidade de pedidos."),
-    ("Ticket médio", "DIVIDE ( [Faturamento], [Pedidos (qtd)] )", "\\R$ #,0.00", "Vendas",
-     "Faturamento dividido pela quantidade de pedidos."),
-    ("Faturamento ano anterior",
-     "CALCULATE ( [Faturamento], SAMEPERIODLASTYEAR ( 'Calendário'[Data] ) )", "\\R$ #,0", "Vendas",
-     "Faturamento no mesmo período do ano anterior."),
-    ("Crescimento anual %",
-     "VAR anterior = [Faturamento ano anterior]\nRETURN IF ( NOT ISBLANK ( anterior ), DIVIDE ( [Faturamento] - anterior, anterior ) )",
-     "+0.0%;-0.0%;0.0%", "Vendas", "Variação do faturamento contra o mesmo período do ano anterior."),
-    ("Pedidos entregues", f"CALCULATE ( [Pedidos (qtd)], {DELIVERED} )", "#,0", "Entrega",
-     "Pedidos com status entregue."),
-    ("Pedidos atrasados", f"CALCULATE ( [Pedidos (qtd)], {DELIVERED}, Pedidos[Atrasado] = TRUE () )", "#,0",
-     "Entrega", "Pedidos entregues num dia posterior à data prometida."),
-    ("% atrasados", "DIVIDE ( [Pedidos atrasados], [Pedidos entregues] )", "0.0%", "Entrega",
-     "Parcela dos pedidos entregues que chegou depois do dia prometido."),
-    ("Dias médios até a entrega", f"CALCULATE ( AVERAGE ( Pedidos[Dias até a entrega] ), {DELIVERED} )", "0.0",
-     "Entrega", "Média de dias entre a compra e a entrega."),
-    ("Nota média", "AVERAGE ( Pedidos[Nota] )", "0.00", "Satisfação",
-     "Média da nota de avaliação (1 a 5), última avaliação de cada pedido."),
-    ("Nota média (entregues)",
-     f"CALCULATE ( [Nota média], {DELIVERED}, NOT ISBLANK ( Pedidos[Dias de atraso] ) )", "0.00", "Satisfação",
-     "Nota média só dos pedidos entregues, base da análise de atraso."),
-    ("% nota 1",
-     "DIVIDE (\n    CALCULATE ( COUNTROWS ( Pedidos ), Pedidos[Nota] = 1 ),\n"
-     "    CALCULATE ( COUNTROWS ( Pedidos ), NOT ISBLANK ( Pedidos[Nota] ) )\n)",
-     "0.0%", "Satisfação", "Parcela das avaliações com nota 1."),
-    ("% nota 1 (entregues)",
-     f"CALCULATE ( [% nota 1], {DELIVERED}, NOT ISBLANK ( Pedidos[Dias de atraso] ) )", "0.0%", "Satisfação",
-     "Parcela de notas 1 entre os pedidos entregues."),
-    ("Nota no prazo", f"CALCULATE ( [Nota média], {DELIVERED}, Pedidos[Atrasado] = FALSE () )", "0.00",
-     "Satisfação", "Nota média dos pedidos entregues até o dia prometido."),
-    ("Nota com atraso", f"CALCULATE ( [Nota média], {DELIVERED}, Pedidos[Atrasado] = TRUE () )", "0.00",
-     "Satisfação", "Nota média dos pedidos entregues depois do dia prometido."),
-    ("Pontos perdidos no atraso", "[Nota no prazo] - [Nota com atraso]", "0.00", "Satisfação",
-     "Diferença de nota entre pedidos no prazo e atrasados."),
-    ("Faturamento (meses completos)",
-     "VAR mes = SELECTEDVALUE ( 'Calendário'[Ano-mês] )\nRETURN IF ( mes >= 201701 && mes <= 201808, [Faturamento] )",
-     "\\R$ #,0", "Vendas",
-     "Faturamento só de jan/2017 a ago/2018: os meses antes e depois têm poucos pedidos e distorcem a série."),
-    ("% atrasados (meses completos)",
-     "VAR mes = SELECTEDVALUE ( 'Calendário'[Ano-mês] )\nRETURN IF ( mes >= 201701 && mes <= 201808, [% atrasados] )",
-     "0.0%", "Entrega",
-     "% de entregas atrasadas só de jan/2017 a ago/2018, pelo mesmo motivo."),
-    ("Vendas (itens)", "SUM ( Itens[Preço] )", "\\R$ #,0", "Categorias e vendedores",
-     "Soma do preço dos itens vendidos, sem frete."),
-    ("Pedidos com o item", "DISTINCTCOUNT ( Itens[ID do pedido] )", "#,0", "Categorias e vendedores",
-     "Pedidos que contêm ao menos um item da seleção."),
-    ("% atrasados (itens)",
-     'VAR entregues = CALCULATE ( DISTINCTCOUNT ( Itens[ID do pedido] ), Itens[Status] = "delivered" )\n'
-     'VAR atrasados = CALCULATE ( DISTINCTCOUNT ( Itens[ID do pedido] ), Itens[Status] = "delivered", Itens[Atrasado] = TRUE () )\n'
+    ("Revenue", "SUM ( Orders[Amount paid] )", "\\R$ #,0", "Sales",
+     "Sum of the amount paid for the orders, all payment methods."),
+    ("Orders (count)", "COUNTROWS ( Orders )", "#,0", "Sales", "Number of orders."),
+    ("Average order value", "DIVIDE ( [Revenue], [Orders (count)] )", "\\R$ #,0.00", "Sales",
+     "Revenue divided by the number of orders."),
+    ("Revenue prior year",
+     "CALCULATE ( [Revenue], SAMEPERIODLASTYEAR ( 'Calendar'[Date] ) )", "\\R$ #,0", "Sales",
+     "Revenue in the same period of the previous year."),
+    ("Year-over-year growth %",
+     "VAR anterior = [Revenue prior year]\nRETURN IF ( NOT ISBLANK ( anterior ), DIVIDE ( [Revenue] - anterior, anterior ) )",
+     "+0.0%;-0.0%;0.0%", "Sales", "Change in revenue against the same period of the previous year."),
+    ("Delivered orders", f"CALCULATE ( [Orders (count)], {DELIVERED} )", "#,0", "Delivery",
+     "Orders with status delivered."),
+    ("Late orders", f"CALCULATE ( [Orders (count)], {DELIVERED}, Orders[Late] = TRUE () )", "#,0",
+     "Delivery", "Delivered orders that arrived after the promised day."),
+    ("% late", "DIVIDE ( [Late orders], [Delivered orders] )", "0.0%", "Delivery",
+     "Share of delivered orders that arrived after the promised day."),
+    ("Average days to delivery", f"CALCULATE ( AVERAGE ( Orders[Days to delivery] ), {DELIVERED} )", "0.0",
+     "Delivery", "Average days from purchase to delivery."),
+    ("Average rating", "AVERAGE ( Orders[Rating] )", "0.00", "Satisfaction",
+     "Average review score (1 to 5), using each order's latest review."),
+    ("Average rating (delivered)",
+     f"CALCULATE ( [Average rating], {DELIVERED}, NOT ISBLANK ( Orders[Days late] ) )", "0.00", "Satisfaction",
+     "Average rating of delivered orders only, the basis of the delay analysis."),
+    ("% 1-star",
+     "DIVIDE (\n    CALCULATE ( COUNTROWS ( Orders ), Orders[Rating] = 1 ),\n"
+     "    CALCULATE ( COUNTROWS ( Orders ), NOT ISBLANK ( Orders[Rating] ) )\n)",
+     "0.0%", "Satisfaction", "Share of reviews scoring 1."),
+    ("% 1-star (delivered)",
+     f"CALCULATE ( [% 1-star], {DELIVERED}, NOT ISBLANK ( Orders[Days late] ) )", "0.0%", "Satisfaction",
+     "Share of 1-star reviews among delivered orders."),
+    ("Rating on time", f"CALCULATE ( [Average rating], {DELIVERED}, Orders[Late] = FALSE () )", "0.00",
+     "Satisfaction", "Average rating of orders delivered by the promised day."),
+    ("Rating when late", f"CALCULATE ( [Average rating], {DELIVERED}, Orders[Late] = TRUE () )", "0.00",
+     "Satisfaction", "Average rating of orders delivered after the promised day."),
+    ("Rating points lost to delay", "[Rating on time] - [Rating when late]", "0.00", "Satisfaction",
+     "Rating difference between on-time and late orders."),
+    ("Revenue (full months)",
+     "VAR mes = SELECTEDVALUE ( 'Calendar'[Year-month] )\nRETURN IF ( mes >= 201701 && mes <= 201808, [Revenue] )",
+     "\\R$ #,0", "Sales",
+     "Revenue from Jan 2017 to Aug 2018 only: the months before and after have few orders and distort the series."),
+    ("% late (full months)",
+     "VAR mes = SELECTEDVALUE ( 'Calendar'[Year-month] )\nRETURN IF ( mes >= 201701 && mes <= 201808, [% late] )",
+     "0.0%", "Delivery",
+     "% of late deliveries from Jan 2017 to Aug 2018 only, for the same reason."),
+    ("Sales (items)", "SUM ( Items[Price] )", "\\R$ #,0", "Categories and sellers",
+     "Sum of the price of the items sold, without freight."),
+    ("Orders with the item", "DISTINCTCOUNT ( Items[Order ID] )", "#,0", "Categories and sellers",
+     "Orders that contain at least one item of the selection."),
+    ("% late (items)",
+     'VAR entregues = CALCULATE ( DISTINCTCOUNT ( Items[Order ID] ), Items[Status] = "delivered" )\n'
+     'VAR atrasados = CALCULATE ( DISTINCTCOUNT ( Items[Order ID] ), Items[Status] = "delivered", Items[Late] = TRUE () )\n'
      "RETURN DIVIDE ( atrasados, entregues )",
-     "0.0%", "Categorias e vendedores", "Parcela dos pedidos entregues com itens da seleção que chegou atrasada."),
-    ("Nota média (itens)",
-     "AVERAGEX (\n    VALUES ( Itens[ID do pedido] ),\n    CALCULATE ( MAX ( Itens[Nota] ) )\n)", "0.00",
-     "Categorias e vendedores", "Nota média por pedido que contém itens da seleção (cada pedido conta uma vez)."),
-    ("% atrasados (100+ pedidos)",
-     'VAR entregues = CALCULATE ( DISTINCTCOUNT ( Itens[ID do pedido] ), Itens[Status] = "delivered" )\n'
-     "RETURN IF ( entregues >= 100, [% atrasados (itens)] )",
-     "0.0%", "Categorias e vendedores",
-     "% atrasados (itens) só onde há ao menos 100 pedidos entregues: com menos, a taxa é ruído."),
+     "0.0%", "Categories and sellers", "Share of delivered orders with items of the selection that arrived late."),
+    ("Average rating (items)",
+     "AVERAGEX (\n    VALUES ( Items[Order ID] ),\n    CALCULATE ( MAX ( Items[Rating] ) )\n)", "0.00",
+     "Categories and sellers", "Average rating per order that contains items of the selection (each order counts once)."),
+    ("% late (100+ orders)",
+     'VAR entregues = CALCULATE ( DISTINCTCOUNT ( Items[Order ID] ), Items[Status] = "delivered" )\n'
+     "RETURN IF ( entregues >= 100, [% late (items)] )",
+     "0.0%", "Categories and sellers",
+     "% late (items) only where there are at least 100 delivered orders: with fewer, the rate is noise."),
 ]  # fmt: skip
 
 RELATIONSHIPS = [
-    ("Pedidos", "Data da compra", "Calendário", "Data"),
-    ("Pedidos", "ID do cliente", "Clientes", "ID do cliente"),
-    ("Itens", "ID do pedido", "Pedidos", "ID do pedido"),
-    ("Itens", "ID do produto", "Produtos", "ID do produto"),
-    ("Itens", "ID do vendedor", "Vendedores", "ID do vendedor"),
+    ("Orders", "Purchase date", "Calendar", "Date"),
+    ("Orders", "Customer ID", "Customers", "Customer ID"),
+    ("Items", "Order ID", "Orders", "Order ID"),
+    ("Items", "Product ID", "Products", "Product ID"),
+    ("Items", "Seller ID", "Sellers", "Seller ID"),
 ]
 
 
@@ -253,7 +253,7 @@ def props(extra: dict, indent: str) -> list[str]:
 def table_tmdl(table: str) -> str:
     source, columns = TABLES[table]
     lines = [f"table {q(table)}", f"\tlineageTag: {guid('t/' + table)}"]
-    if table == "Calendário":
+    if table == "Calendar":
         lines.append("\tdataCategory: Time")
     lines.append("")
     for name, src, dtype, fmt, extra in columns:
@@ -286,13 +286,13 @@ def table_tmdl(table: str) -> str:
         "\t\tmode: import",
         "\t\tsource =",
         "\t\t\t\tlet",
-        "\t\t\t\t    Arquivo = if Text.StartsWith ( DataFolder, \"http\" )",
+        "\t\t\t\t    File = if Text.StartsWith ( DataFolder, \"http\" )",
         f'\t\t\t\t        then Binary.Buffer ( Web.Contents ( DataFolder & "/{source}.parquet" ) )',
         f'\t\t\t\t        else File.Contents ( DataFolder & "\\{source}.parquet" ),',
-        "\t\t\t\t    Fonte = Parquet.Document ( Arquivo ),",
-        f"\t\t\t\t    Tipos = Table.TransformColumnTypes ( Fonte, {{{types}}} )",
+        "\t\t\t\t    Source = Parquet.Document ( File ),",
+        f"\t\t\t\t    Typed = Table.TransformColumnTypes ( Source, {{{types}}} )",
         "\t\t\t\tin",
-        "\t\t\t\t    Tipos",
+        "\t\t\t\t    Typed",
         "",
         "\tannotation PBI_ResultType = Table",
         "",
@@ -301,7 +301,7 @@ def table_tmdl(table: str) -> str:
 
 
 def measures_tmdl() -> str:
-    lines = ["table Medidas", f"\tlineageTag: {guid('t/Medidas')}", ""]
+    lines = ["table Measures", f"\tlineageTag: {guid('t/Measures')}", ""]
     for name, dax, fmt, folder, desc in MEASURES:
         lines.append(f"\t/// {desc}")
         lines.append(f"\tmeasure {q(name)} ={dax_block(dax, chr(9))}")
@@ -311,18 +311,18 @@ def measures_tmdl() -> str:
         lines.append("")
     # A measure-only table still needs one hidden column and a partition.
     lines += [
-        "\tcolumn Coluna",
+        "\tcolumn Column",
         "\t\tdataType: string",
         "\t\tisHidden",
-        f"\t\tlineageTag: {guid('c/Medidas/Coluna')}",
+        f"\t\tlineageTag: {guid('c/Measures/Column')}",
         "\t\tsummarizeBy: none",
-        "\t\tsourceColumn: [Coluna]",
+        "\t\tsourceColumn: [Column]",
         "",
         "\t\tannotation SummarizationSetBy = Automatic",
         "",
-        "\tpartition Medidas = calculated",
+        "\tpartition Measures = calculated",
         "\t\tmode: import",
-        '\t\tsource = ROW ( "Coluna", "" )',
+        '\t\tsource = ROW ( "Column", "" )',
         "",
         "\tannotation PBI_Id = medidas",
         "",
@@ -356,12 +356,12 @@ def build_model(root: Path) -> None:
     })  # fmt: skip
     d = sm / "definition"
     write(d / "database.tmdl", "database\n\tcompatibilityLevel: 1600\n")
-    all_tables = list(TABLES) + ["Medidas"]
+    all_tables = list(TABLES) + ["Measures"]
     write(d / "model.tmdl", "\n".join([
         "model Model",
-        "\tculture: pt-BR",
+        "\tculture: en-US",
         "\tdefaultPowerBIDataSourceVersion: powerBI_V3",
-        "\tsourceQueryCulture: pt-BR",
+        "\tsourceQueryCulture: en-US",
         "\tdataAccessOptions",
         "\t\tlegacyRedirects",
         "\t\treturnErrorValuesAsNull",
@@ -372,11 +372,11 @@ def build_model(root: Path) -> None:
         "",
         *[f"ref table {q(t)}" for t in all_tables],
         "",
-        "ref cultureInfo pt-BR",
+        "ref cultureInfo en-US",
         "",
     ]))  # fmt: skip
     write(d / "expressions.tmdl", "\n".join([
-        "/// Pasta local ou endereço web com os arquivos Parquet de export_powerbi.py (data/powerbi).",
+        "/// Local folder or web address holding the Parquet files from export_powerbi.py (data/powerbi).",
         f'expression DataFolder = "{DEFAULT_FOLDER}" meta [IsParameterQuery = true, Type = "Text", '
         "IsParameterQueryRequired = true]",
         f"\tlineageTag: {guid('e/DataFolder')}",
@@ -384,10 +384,10 @@ def build_model(root: Path) -> None:
         "\tannotation PBI_ResultType = Text",
         "",
     ]))  # fmt: skip
-    write(d / "cultures" / "pt-BR.tmdl", "cultureInfo pt-BR\n")
+    write(d / "cultures" / "en-US.tmdl", "cultureInfo en-US\n")
     for t in TABLES:
         write(d / "tables" / f"{t}.tmdl", table_tmdl(t))
-    write(d / "tables" / "Medidas.tmdl", measures_tmdl())
+    write(d / "tables" / "Measures.tmdl", measures_tmdl())
     rel = []
     for ft, fc, tt, tc in RELATIONSHIPS:
         rel += [f"relationship {guid('r/' + ft + fc)}", f"\tfromColumn: {q(ft)}.{q(fc)}", f"\ttoColumn: {q(tt)}.{q(tc)}", ""]
@@ -424,7 +424,7 @@ def proj(kind: str, table: str, prop: str, label: str | None = None) -> dict:
 
 
 def M(prop: str, label: str | None = None) -> dict:
-    return proj("Measure", "Medidas", prop, label)
+    return proj("Measure", "Measures", prop, label)
 
 
 def C(table: str, prop: str, label: str | None = None) -> dict:
@@ -557,60 +557,60 @@ def axis_objects(fill: str, line: str | None = None, labels: bool = True, legend
 
 
 def build_pages(stats: dict) -> list[Page]:
-    p1 = Page("overview", "Visão geral")
+    p1 = Page("overview", "Overview")
     p1.text("title", 24, 10, 820, 76, [
-        ("Olist: vendas, entregas e satisfação\n", "20pt", INK, True),
+        ("Olist: sales, deliveries and satisfaction\n", "20pt", INK, True),
         (stats["subtitle"] + "\n", "10pt", MUTED, False),
     ])
-    p1.slicer("year", 880, 18, 180, 58, "Calendário", "Ano", "Ano")
-    p1.slicer("state", 1076, 18, 180, 58, "Clientes", "Estado", "Estado do cliente")
-    cards = [("Faturamento", "Faturamento", INK), ("Pedidos (qtd)", "Pedidos", INK),
-             ("Ticket médio", "Ticket médio", INK), ("% atrasados", "Entregas atrasadas", AMBER),
-             ("Nota média", "Nota média (1 a 5)", TEAL)]  # fmt: skip
+    p1.slicer("year", 880, 18, 180, 58, "Calendar", "Year", "Year")
+    p1.slicer("state", 1076, 18, 180, 58, "Customers", "State", "Customer state")
+    cards = [("Revenue", "Revenue", INK), ("Orders (count)", "Orders", INK),
+             ("Average order value", "Average order value", INK), ("% late", "Late deliveries", AMBER),
+             ("Average rating", "Average rating (1 to 5)", TEAL)]  # fmt: skip
     for i, (m, label, col) in enumerate(cards):
-        p1.card(f"card{i}", 24 + i * 248, 92, 236, 96, m, label, col, units=1.0 if m == "Pedidos (qtd)" else 0.0)
+        p1.card(f"card{i}", 24 + i * 248, 92, 236, 96, m, label, col, units=1.0 if m == "Orders (count)" else 0.0)
     p1.chart("monthly", 24, 204, 812, 500, "lineClusteredColumnComboChart",
-             "Faturamento por mês (colunas) e entregas atrasadas (linha)",
-             {"Category": [C("Calendário", "Mês")], "Y": [M("Faturamento (meses completos)", "Faturamento")],
-              "Y2": [M("% atrasados (meses completos)", "% atrasados")]},
-             sort=("Column", "Calendário", "Mês", "Ascending"),
+             "Revenue by month (columns) and late deliveries (line)",
+             {"Category": [C("Calendar", "Month")], "Y": [M("Revenue (full months)", "Revenue")],
+              "Y2": [M("% late (full months)", "% late")]},
+             sort=("Column", "Calendar", "Month", "Ascending"),
              objects={**axis_objects(NAVY, line=AMBER, labels=False, legend=True),
-                      "dataPoint": [{"properties": {"fill": color(NAVY)}, "selector": {"metadata": "Medidas.Faturamento (meses completos)"}},
-                                    {"properties": {"fill": color(AMBER)}, "selector": {"metadata": "Medidas.% atrasados (meses completos)"}}]})  # fmt: skip
-    p1.chart("states", 848, 204, 408, 500, "clusteredBarChart", "Faturamento por estado do cliente",
-             {"Category": [C("Clientes", "Estado")], "Y": [M("Faturamento")]},
-             sort=("Measure", "Medidas", "Faturamento", "Descending"), objects=axis_objects(TEAL))
+                      "dataPoint": [{"properties": {"fill": color(NAVY)}, "selector": {"metadata": "Measures.Revenue (full months)"}},
+                                    {"properties": {"fill": color(AMBER)}, "selector": {"metadata": "Measures.% late (full months)"}}]})  # fmt: skip
+    p1.chart("states", 848, 204, 408, 500, "clusteredBarChart", "Revenue by customer state",
+             {"Category": [C("Customers", "State")], "Y": [M("Revenue")]},
+             sort=("Measure", "Measures", "Revenue", "Descending"), objects=axis_objects(TEAL))
 
-    p2 = Page("delay", "Atraso e nota")
+    p2 = Page("delay", "Delay and rating")
     p2.text("title", 24, 10, 1232, 80, [
         (stats["headline"] + "\n", "20pt", INK, True),
         (stats["curve"] + "\n", "10pt", MUTED, False),
     ])
     p2.chart("curve", 24, 100, 812, 436, "lineClusteredColumnComboChart",
-             "Nota média (colunas) e parcela de notas 1 (linha) por dias de atraso, pedidos entregues",
-             {"Category": [C("Pedidos", "Faixa de atraso")], "Y": [M("Nota média (entregues)", "Nota média")],
-              "Y2": [M("% nota 1 (entregues)", "% nota 1")]},
-             sort=("Column", "Pedidos", "Faixa de atraso", "Ascending"),
+             "Average rating (columns) and share of 1-star reviews (line) by days late, delivered orders",
+             {"Category": [C("Orders", "Delay band")], "Y": [M("Average rating (delivered)", "Average rating")],
+              "Y2": [M("% 1-star (delivered)", "% 1-star")]},
+             sort=("Column", "Orders", "Delay band", "Ascending"),
              objects={**axis_objects(TEAL, line=AMBER, labels=True, legend=True),
-                      "dataPoint": [{"properties": {"fill": color(TEAL)}, "selector": {"metadata": "Medidas.Nota média (entregues)"}},
-                                    {"properties": {"fill": color(AMBER)}, "selector": {"metadata": "Medidas.% nota 1 (entregues)"}}]})  # fmt: skip
-    small = [("Pedidos atrasados", "Pedidos atrasados", AMBER), ("% atrasados", "Entregas atrasadas", AMBER),
-             ("Nota no prazo", "Nota no prazo", TEAL), ("Nota com atraso", "Nota com atraso", AMBER)]  # fmt: skip
+                      "dataPoint": [{"properties": {"fill": color(TEAL)}, "selector": {"metadata": "Measures.Average rating (delivered)"}},
+                                    {"properties": {"fill": color(AMBER)}, "selector": {"metadata": "Measures.% 1-star (delivered)"}}]})  # fmt: skip
+    small = [("Late orders", "Late orders", AMBER), ("% late", "Late deliveries", AMBER),
+             ("Rating on time", "Rating on time", TEAL), ("Rating when late", "Rating when late", AMBER)]  # fmt: skip
     for i, (m, label, col) in enumerate(small):
         p2.card(f"card{i}", 848 + (i % 2) * 208, 100 + (i // 2) * 102, 200, 94, m, label, col)
-    p2.chart("late_states", 848, 304, 408, 400, "clusteredBarChart", "Entregas atrasadas por estado do cliente",
-             {"Category": [C("Clientes", "Estado")], "Y": [M("% atrasados")]},
-             sort=("Measure", "Medidas", "% atrasados", "Descending"), objects=axis_objects(AMBER))
+    p2.chart("late_states", 848, 304, 408, 400, "clusteredBarChart", "Late deliveries by customer state",
+             {"Category": [C("Customers", "State")], "Y": [M("% late")]},
+             sort=("Measure", "Measures", "% late", "Descending"), objects=axis_objects(AMBER))
     p2.text("decision", 24, 548, 812, 156, [
-        ("O que fazer com isso\n", "13pt", INK, True),
+        ("What to do about it\n", "13pt", INK, True),
         (stats["decision"] + "\n", "11pt", INK, False),
-        ("Correlação em dados observados: pedidos atrasados podem diferir em outros aspectos.\n", "9pt", MUTED, False),
+        ("Correlation in observed data: late orders may differ in other ways too.\n", "9pt", MUTED, False),
     ])
 
-    p3 = Page("categories", "Categorias e vendedores")
+    p3 = Page("categories", "Categories and sellers")
     p3.text("title", 24, 10, 1232, 76, [
-        ("Onde vendemos e onde atrasamos\n", "20pt", INK, True),
-        ("Vendas sem frete por categoria de produto, e atraso e nota medidos por pedido que contém o item.\n",
+        ("Where we sell and where we are late\n", "20pt", INK, True),
+        ("Sales without freight by product category; delay and rating measured per order that contains the item.\n",
          "10pt", MUTED, False),
     ])
     # Light bars with dark labels at the bar end: the longest bar keeps its value (an outside label has
@@ -618,14 +618,14 @@ def build_pages(stats: dict) -> list[Page]:
     cats_objects = axis_objects("#9FB8D6")
     cats_objects["labels"][0]["properties"].update({"labelPosition": lit("InsideEnd"), "labelDensity": lit(100.0), "labelPrecision": lit(2)})
     cats_objects["categoryAxis"][0]["properties"]["maxMarginFactor"] = lit(45.0)
-    p3.chart("cats", 24, 92, 520, 612, "clusteredBarChart", "Vendas por categoria",
-             {"Category": [C("Produtos", "Categoria")], "Y": [M("Vendas (itens)")]},
-             sort=("Measure", "Medidas", "Vendas (itens)", "Descending"), objects=cats_objects)
-    p3.chart("table", 556, 92, 700, 330, "tableEx", "Categorias: vendas, atraso e nota",
-             {"Values": [C("Produtos", "Categoria"), M("Vendas (itens)", "Vendas"),
-                         M("Pedidos com o item", "Pedidos"), M("% atrasados (itens)", "Atrasados"),
-                         M("Nota média (itens)", "Nota média")]},
-             sort=("Measure", "Medidas", "Vendas (itens)", "Descending"),
+    p3.chart("cats", 24, 92, 520, 612, "clusteredBarChart", "Sales by category",
+             {"Category": [C("Products", "Category")], "Y": [M("Sales (items)")]},
+             sort=("Measure", "Measures", "Sales (items)", "Descending"), objects=cats_objects)
+    p3.chart("table", 556, 92, 700, 330, "tableEx", "Categories: sales, delay and rating",
+             {"Values": [C("Products", "Category"), M("Sales (items)", "Sales"),
+                         M("Orders with the item", "Orders"), M("% late (items)", "Late"),
+                         M("Average rating (items)", "Average rating")]},
+             sort=("Measure", "Measures", "Sales (items)", "Descending"),
              objects={"values": [{"properties": {"fontSize": lit(10.0)}}],
                       "columnHeaders": [{"properties": {"fontSize": lit(10.0), "fontColor": color(MUTED)}}]})  # fmt: skip
     # Seller states as bars: São Paulo has ~70k orders, which squeezed every other state into one corner
@@ -634,10 +634,10 @@ def build_pages(stats: dict) -> list[Page]:
     sellers_objects["labels"][0]["properties"].update(
         {"labelPosition": lit("InsideEnd"), "labelDensity": lit(100.0), "labelPrecision": lit(1)})
     p3.chart("sellers", 556, 434, 700, 270, "clusteredBarChart",
-             "Entregas atrasadas por estado do vendedor (estados com 100+ pedidos)",
-             {"Category": [C("Vendedores", "Estado do vendedor")], "Y": [M("% atrasados (100+ pedidos)", "Atrasados")],
-              "Tooltips": [M("Pedidos com o item", "Pedidos")]},
-             sort=("Measure", "Medidas", "% atrasados (100+ pedidos)", "Descending"), objects=sellers_objects)
+             "Late deliveries by seller state (states with 100+ orders)",
+             {"Category": [C("Sellers", "Seller state")], "Y": [M("% late (100+ orders)", "Late")],
+              "Tooltips": [M("Orders with the item", "Orders")]},
+             sort=("Measure", "Measures", "% late (100+ orders)", "Descending"), objects=sellers_objects)
     return [p1, p2, p3]
 
 
@@ -720,21 +720,20 @@ def stats_from_data() -> dict:
     # average is within 0.15 of it (single days beyond that are a few hundred orders each, noisy).
     floor = by_day[11]
     turn = next(d for d in range(1, 12) if by_day[d] <= floor + 0.15)
-    months = "jan fev mar abr mai jun jul ago set out nov dez".split()
+    months = "Jan Feb Mar Apr May Jun Jul Aug Sep Oct Nov Dec".split()
 
-    def br(x: float) -> str:
-        return f"{x:.2f}".replace(".", ",")
+    def r2(x: float) -> str:
+        return f"{x:.2f}"
 
     return {
-        "subtitle": f"{n:,} pedidos de {months[first.month - 1]}/{first.year} a {months[last.month - 1]}/{last.year}"
-        .replace(",", ".") + " · dados públicos da Olist, modelados em dbt",
-        "headline": f"Cada dia de atraso derruba a nota, até o {turn}º dia",
-        "curve": f"{late * 100:.1f}".replace(".", ",") + f"% das entregas chegam atrasadas. No prazo a nota média "
-        f"é {br(by_day[0])}; com 1 dia de atraso, {br(by_day[1])}; com {turn} dias, {br(by_day[turn])}. "
-        f"Depois disso fica perto de {br(floor)}.",
-        "decision": f"O dinheiro de logística rende dentro da primeira semana de atraso: transformar um atraso de "
-        f"3 dias em 1 dia recupera {br(by_day[1] - by_day[3])} ponto de nota; reduzir um atraso de 20 dias "
-        "para 12 quase não muda nada. A prioridade são os pedidos que acabaram de passar do prazo.",
+        "subtitle": f"{n:,} orders from {months[first.month - 1]} {first.year} to {months[last.month - 1]} {last.year}"
+        " · public Olist data, modeled in dbt",
+        "headline": f"Every day of delay lowers the rating, up to day {turn}",
+        "curve": f"{late * 100:.1f}% of deliveries arrive late. On time, the average rating is {r2(by_day[0])}; "
+        f"1 day late, {r2(by_day[1])}; {turn} days late, {r2(by_day[turn])}. After that it stays near {r2(floor)}.",
+        "decision": "Logistics money pays off within the first week of delay: turning a 3-day delay into 1 day "
+        f"recovers {r2(by_day[1] - by_day[3])} rating points; cutting a 20-day delay to 12 days changes almost "
+        "nothing. The priority is the orders that have just missed their promised day.",
     }
 
 

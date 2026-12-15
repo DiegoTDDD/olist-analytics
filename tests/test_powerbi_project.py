@@ -7,7 +7,7 @@ import sys
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parent.parent
-GENERATED = ("OlistEntregas.pbip", "OlistEntregas.SemanticModel", "OlistEntregas.Report")
+GENERATED = ("OlistDeliveries.pbip", "OlistDeliveries.SemanticModel", "OlistDeliveries.Report")
 
 
 def files(base: Path) -> dict[str, bytes]:

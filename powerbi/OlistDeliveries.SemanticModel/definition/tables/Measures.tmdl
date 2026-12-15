@@ -1,0 +1,181 @@
+table Measures
+	lineageTag: fd10c8fb-9b13-5cae-b109-50025ee678cb
+
+	/// Sum of the amount paid for the orders, all payment methods.
+	measure Revenue = SUM ( Orders[Amount paid] )
+		formatString: \R$ #,0
+		displayFolder: Sales
+		lineageTag: 06f766d4-15de-54e2-b902-90a3a4e0e5eb
+
+	/// Number of orders.
+	measure 'Orders (count)' = COUNTROWS ( Orders )
+		formatString: #,0
+		displayFolder: Sales
+		lineageTag: 0e2b67ad-7bcd-5070-b69e-d96f51874c05
+
+	/// Revenue divided by the number of orders.
+	measure 'Average order value' = DIVIDE ( [Revenue], [Orders (count)] )
+		formatString: \R$ #,0.00
+		displayFolder: Sales
+		lineageTag: bbfc3942-c300-5aba-b4f4-0097ea46e686
+
+	/// Revenue in the same period of the previous year.
+	measure 'Revenue prior year' = CALCULATE ( [Revenue], SAMEPERIODLASTYEAR ( 'Calendar'[Date] ) )
+		formatString: \R$ #,0
+		displayFolder: Sales
+		lineageTag: a9f2b4fb-379a-53ce-8d3b-fbd12cf9593d
+
+	/// Change in revenue against the same period of the previous year.
+	measure 'Year-over-year growth %' = ```
+		VAR anterior = [Revenue prior year]
+		RETURN IF ( NOT ISBLANK ( anterior ), DIVIDE ( [Revenue] - anterior, anterior ) )
+		```
+		formatString: +0.0%;-0.0%;0.0%
+		displayFolder: Sales
+		lineageTag: 78bd9b2f-8067-5ea2-9fbf-97eb38390420
+
+	/// Orders with status delivered.
+	measure 'Delivered orders' = CALCULATE ( [Orders (count)], Orders[Status] = "delivered" )
+		formatString: #,0
+		displayFolder: Delivery
+		lineageTag: 0cc2426c-4da5-52e7-b541-344b9a08a934
+
+	/// Delivered orders that arrived after the promised day.
+	measure 'Late orders' = CALCULATE ( [Orders (count)], Orders[Status] = "delivered", Orders[Late] = TRUE () )
+		formatString: #,0
+		displayFolder: Delivery
+		lineageTag: cd629310-664f-5844-a587-64c834153e49
+
+	/// Share of delivered orders that arrived after the promised day.
+	measure '% late' = DIVIDE ( [Late orders], [Delivered orders] )
+		formatString: 0.0%
+		displayFolder: Delivery
+		lineageTag: 473c8b54-20fa-55db-a3ff-09cc6b68792c
+
+	/// Average days from purchase to delivery.
+	measure 'Average days to delivery' = CALCULATE ( AVERAGE ( Orders[Days to delivery] ), Orders[Status] = "delivered" )
+		formatString: 0.0
+		displayFolder: Delivery
+		lineageTag: 6acb6a77-67d8-5d61-8268-ec4a2c7768ab
+
+	/// Average review score (1 to 5), using each order's latest review.
+	measure 'Average rating' = AVERAGE ( Orders[Rating] )
+		formatString: 0.00
+		displayFolder: Satisfaction
+		lineageTag: 19dc3bad-7250-5b90-ad93-3569266bd719
+
+	/// Average rating of delivered orders only, the basis of the delay analysis.
+	measure 'Average rating (delivered)' = CALCULATE ( [Average rating], Orders[Status] = "delivered", NOT ISBLANK ( Orders[Days late] ) )
+		formatString: 0.00
+		displayFolder: Satisfaction
+		lineageTag: f85c5365-9ce0-5570-9964-ab606dd0091d
+
+	/// Share of reviews scoring 1.
+	measure '% 1-star' = ```
+		DIVIDE (
+		    CALCULATE ( COUNTROWS ( Orders ), Orders[Rating] = 1 ),
+		    CALCULATE ( COUNTROWS ( Orders ), NOT ISBLANK ( Orders[Rating] ) )
+		)
+		```
+		formatString: 0.0%
+		displayFolder: Satisfaction
+		lineageTag: 50d5bf2a-4766-594d-9ad7-ede5015150e3
+
+	/// Share of 1-star reviews among delivered orders.
+	measure '% 1-star (delivered)' = CALCULATE ( [% 1-star], Orders[Status] = "delivered", NOT ISBLANK ( Orders[Days late] ) )
+		formatString: 0.0%
+		displayFolder: Satisfaction
+		lineageTag: 4c779029-7089-5237-9047-a7f75a1e53e9
+
+	/// Average rating of orders delivered by the promised day.
+	measure 'Rating on time' = CALCULATE ( [Average rating], Orders[Status] = "delivered", Orders[Late] = FALSE () )
+		formatString: 0.00
+		displayFolder: Satisfaction
+		lineageTag: 8e1470d7-03a0-5eba-9807-6562a9049fd5
+
+	/// Average rating of orders delivered after the promised day.
+	measure 'Rating when late' = CALCULATE ( [Average rating], Orders[Status] = "delivered", Orders[Late] = TRUE () )
+		formatString: 0.00
+		displayFolder: Satisfaction
+		lineageTag: aba008db-d563-50da-8240-1afcfe9d2055
+
+	/// Rating difference between on-time and late orders.
+	measure 'Rating points lost to delay' = [Rating on time] - [Rating when late]
+		formatString: 0.00
+		displayFolder: Satisfaction
+		lineageTag: c129ce80-115d-51e6-b1bf-90142a9a5b7f
+
+	/// Revenue from Jan 2017 to Aug 2018 only: the months before and after have few orders and distort the series.
+	measure 'Revenue (full months)' = ```
+		VAR mes = SELECTEDVALUE ( 'Calendar'[Year-month] )
+		RETURN IF ( mes >= 201701 && mes <= 201808, [Revenue] )
+		```
+		formatString: \R$ #,0
+		displayFolder: Sales
+		lineageTag: a7e83781-41d8-50ec-9e0d-bcdc6a6c67c0
+
+	/// % of late deliveries from Jan 2017 to Aug 2018 only, for the same reason.
+	measure '% late (full months)' = ```
+		VAR mes = SELECTEDVALUE ( 'Calendar'[Year-month] )
+		RETURN IF ( mes >= 201701 && mes <= 201808, [% late] )
+		```
+		formatString: 0.0%
+		displayFolder: Delivery
+		lineageTag: 32751fbc-f111-5123-8301-f4f32d926c53
+
+	/// Sum of the price of the items sold, without freight.
+	measure 'Sales (items)' = SUM ( Items[Price] )
+		formatString: \R$ #,0
+		displayFolder: Categories and sellers
+		lineageTag: a46e4c7b-22a1-5da5-9f45-73470b0a2d57
+
+	/// Orders that contain at least one item of the selection.
+	measure 'Orders with the item' = DISTINCTCOUNT ( Items[Order ID] )
+		formatString: #,0
+		displayFolder: Categories and sellers
+		lineageTag: 16ef617d-35b1-5041-9ec2-63ddd02e2b24
+
+	/// Share of delivered orders with items of the selection that arrived late.
+	measure '% late (items)' = ```
+		VAR entregues = CALCULATE ( DISTINCTCOUNT ( Items[Order ID] ), Items[Status] = "delivered" )
+		VAR atrasados = CALCULATE ( DISTINCTCOUNT ( Items[Order ID] ), Items[Status] = "delivered", Items[Late] = TRUE () )
+		RETURN DIVIDE ( atrasados, entregues )
+		```
+		formatString: 0.0%
+		displayFolder: Categories and sellers
+		lineageTag: 286e84e2-5695-5ced-a890-8536b60c5939
+
+	/// Average rating per order that contains items of the selection (each order counts once).
+	measure 'Average rating (items)' = ```
+		AVERAGEX (
+		    VALUES ( Items[Order ID] ),
+		    CALCULATE ( MAX ( Items[Rating] ) )
+		)
+		```
+		formatString: 0.00
+		displayFolder: Categories and sellers
+		lineageTag: 75899339-cc21-568d-a362-d1a1e9417e07
+
+	/// % late (items) only where there are at least 100 delivered orders: with fewer, the rate is noise.
+	measure '% late (100+ orders)' = ```
+		VAR entregues = CALCULATE ( DISTINCTCOUNT ( Items[Order ID] ), Items[Status] = "delivered" )
+		RETURN IF ( entregues >= 100, [% late (items)] )
+		```
+		formatString: 0.0%
+		displayFolder: Categories and sellers
+		lineageTag: 506a3dc8-f4a7-5c74-a529-9e11a8b00edd
+
+	column Column
+		dataType: string
+		isHidden
+		lineageTag: 7598c3e9-f24c-5946-986c-a478c5a74989
+		summarizeBy: none
+		sourceColumn: [Column]
+
+		annotation SummarizationSetBy = Automatic
+
+	partition Measures = calculated
+		mode: import
+		source = ROW ( "Column", "" )
+
+	annotation PBI_Id = medidas

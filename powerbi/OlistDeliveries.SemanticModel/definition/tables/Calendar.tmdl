@@ -1,0 +1,117 @@
+table Calendar
+	lineageTag: 342bc86d-056b-5bcb-b1dd-105cef505cac
+	dataCategory: Time
+
+	column Date
+		dataType: dateTime
+		formatString: yyyy-mm-dd
+		lineageTag: 12fd7d08-7c6a-580b-b5e5-5e16a97976b1
+		summarizeBy: none
+		sourceColumn: date_day
+		isKey
+
+		annotation SummarizationSetBy = User
+
+	column Year
+		dataType: int64
+		formatString: 0
+		lineageTag: 36ca426b-41e8-5bea-bdd8-3f125b10694c
+		summarizeBy: none
+		sourceColumn: year
+
+		annotation SummarizationSetBy = User
+
+	column Quarter
+		dataType: int64
+		formatString: 0
+		lineageTag: af51565a-118e-58a9-95a2-bacff2c4882c
+		summarizeBy: none
+		sourceColumn: quarter
+
+		annotation SummarizationSetBy = User
+
+	column 'Month number'
+		dataType: int64
+		formatString: 0
+		lineageTag: 194033f3-1ceb-5ccd-a883-87c20ee66a72
+		summarizeBy: none
+		sourceColumn: month
+		isHidden
+
+		annotation SummarizationSetBy = User
+
+	column Day
+		dataType: int64
+		formatString: 0
+		lineageTag: ce128590-7175-5137-81d7-e9420e33de29
+		summarizeBy: none
+		sourceColumn: day
+
+		annotation SummarizationSetBy = User
+
+	column 'Weekday number'
+		dataType: int64
+		formatString: 0
+		lineageTag: b1e31374-4994-5857-8de3-0dde872ac7ed
+		summarizeBy: none
+		sourceColumn: day_of_week
+		isHidden
+
+		annotation SummarizationSetBy = User
+
+	column 'Weekday name'
+		dataType: string
+		lineageTag: 71df4b17-1ede-5d00-9e94-cb63a2285bf8
+		summarizeBy: none
+		sourceColumn: day_name
+		isHidden
+
+		annotation SummarizationSetBy = User
+
+	column 'Month name'
+		dataType: string
+		lineageTag: a64ee09f-bc79-5476-b2d4-49df70f8e2a6
+		summarizeBy: none
+		sourceColumn: month_name
+		isHidden
+
+		annotation SummarizationSetBy = User
+
+	column Weekend
+		dataType: boolean
+		lineageTag: bb5f8608-7b90-502e-b5aa-fb29a371882c
+		summarizeBy: none
+		sourceColumn: is_weekend
+
+		annotation SummarizationSetBy = User
+
+	column 'Year-month' = 'Calendar'[Year] * 100 + 'Calendar'[Month number]
+		dataType: int64
+		formatString: 0
+		lineageTag: 2c10153b-b8d5-5a35-8fcd-3ad10ddb6d1b
+		summarizeBy: none
+		isHidden
+
+		annotation SummarizationSetBy = User
+
+	column Month = FORMAT ( 'Calendar'[Date], "mmm/yy" )
+		dataType: string
+		lineageTag: f3bf0e07-0313-55a0-bc33-311db28fde99
+		summarizeBy: none
+		sortByColumn: 'Year-month'
+
+		annotation SummarizationSetBy = User
+
+	partition Calendar = m
+		mode: import
+		source =
+				let
+				    File = if Text.StartsWith ( DataFolder, "http" )
+				        then Binary.Buffer ( Web.Contents ( DataFolder & "/dim_dates.parquet" ) )
+				        else File.Contents ( DataFolder & "\dim_dates.parquet" ),
+				    Source = Parquet.Document ( File ),
+				    Typed = Table.TransformColumnTypes ( Source, {{"date_day", type date}, {"year", Int64.Type}, {"quarter", Int64.Type}, {"month", Int64.Type}, {"day", Int64.Type}, {"day_of_week", Int64.Type}, {"day_name", type text}, {"month_name", type text}, {"is_weekend", type logical}} )
+				in
+				    Typed
+
+	annotation PBI_ResultType = Table

@@ -1,0 +1,19 @@
+relationship 241ff623-d1e0-5b8a-a884-f38dfcf09a4a
+	fromColumn: Orders.'Purchase date'
+	toColumn: Calendar.Date
+
+relationship 4d53952f-392f-532e-a7b4-35a572e9f2ea
+	fromColumn: Orders.'Customer ID'
+	toColumn: Customers.'Customer ID'
+
+relationship df392cad-1e88-56e5-b88f-ceea42e474f5
+	fromColumn: Items.'Order ID'
+	toColumn: Orders.'Order ID'
+
+relationship 296c7dee-ec12-5d07-a3fe-ba83fc0fda5b
+	fromColumn: Items.'Product ID'
+	toColumn: Products.'Product ID'
+
+relationship 21f75613-4a5e-553a-9e4a-401d9dc7522a
+	fromColumn: Items.'Seller ID'
+	toColumn: Sellers.'Seller ID'

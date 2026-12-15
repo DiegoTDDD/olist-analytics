@@ -1,0 +1,114 @@
+table Items
+	lineageTag: 73e6cbad-440a-5c96-bc44-0e5490c5e602
+
+	column 'Order ID'
+		dataType: string
+		lineageTag: c1a5a2a2-7f0a-5114-9fcf-9b15c9bceef0
+		summarizeBy: none
+		sourceColumn: order_id
+		isHidden
+
+		annotation SummarizationSetBy = User
+
+	column Item
+		dataType: int64
+		formatString: 0
+		lineageTag: 2f8a8bff-e22d-5966-9378-17c1b0e8e7f2
+		summarizeBy: none
+		sourceColumn: order_item_id
+
+		annotation SummarizationSetBy = User
+
+	column 'Product ID'
+		dataType: string
+		lineageTag: 5e4fd0dd-d739-56b1-b35f-be9c7e80b406
+		summarizeBy: none
+		sourceColumn: product_id
+		isHidden
+
+		annotation SummarizationSetBy = User
+
+	column 'Seller ID'
+		dataType: string
+		lineageTag: d09ff09e-1607-527a-9d3b-a2cb760844bf
+		summarizeBy: none
+		sourceColumn: seller_id
+		isHidden
+
+		annotation SummarizationSetBy = User
+
+	column Status
+		dataType: string
+		lineageTag: f6b8b85e-0e99-52df-ab6f-4f312a215a40
+		summarizeBy: none
+		sourceColumn: status
+
+		annotation SummarizationSetBy = User
+
+	column 'Purchase date'
+		dataType: dateTime
+		formatString: yyyy-mm-dd
+		lineageTag: cc2a8fbc-2b4d-5ab1-8c33-f90c27552f46
+		summarizeBy: none
+		sourceColumn: purchase_date
+		isHidden
+
+		annotation SummarizationSetBy = User
+
+	column Price
+		dataType: decimal
+		formatString: \R$ #,0.00
+		lineageTag: bb98b75f-4613-57bb-a6f0-c6ceea7ac723
+		summarizeBy: sum
+		sourceColumn: price
+
+		annotation SummarizationSetBy = User
+
+	column Freight
+		dataType: decimal
+		formatString: \R$ #,0.00
+		lineageTag: 34aec722-8e76-53cb-a092-66cdb80c6ac5
+		summarizeBy: sum
+		sourceColumn: freight_value
+
+		annotation SummarizationSetBy = User
+
+	column Late
+		dataType: boolean
+		lineageTag: e7f201d1-5d2f-5534-a752-8f1c8c31780e
+		summarizeBy: none
+		sourceColumn: is_delayed
+
+		annotation SummarizationSetBy = User
+
+	column 'Days late'
+		dataType: int64
+		formatString: 0
+		lineageTag: c18d5cf5-2577-5af9-8a0c-143791c67276
+		summarizeBy: sum
+		sourceColumn: delay_days
+
+		annotation SummarizationSetBy = User
+
+	column Rating
+		dataType: int64
+		formatString: 0
+		lineageTag: 9920a642-8ae3-5381-a005-e63149e9915e
+		summarizeBy: sum
+		sourceColumn: review_score
+
+		annotation SummarizationSetBy = User
+
+	partition Items = m
+		mode: import
+		source =
+				let
+				    File = if Text.StartsWith ( DataFolder, "http" )
+				        then Binary.Buffer ( Web.Contents ( DataFolder & "/fct_order_items.parquet" ) )
+				        else File.Contents ( DataFolder & "\fct_order_items.parquet" ),
+				    Source = Parquet.Document ( File ),
+				    Typed = Table.TransformColumnTypes ( Source, {{"order_id", type text}, {"order_item_id", Int64.Type}, {"product_id", type text}, {"seller_id", type text}, {"status", type text}, {"purchase_date", type date}, {"price", Currency.Type}, {"freight_value", Currency.Type}, {"is_delayed", type logical}, {"delay_days", Int64.Type}, {"review_score", Int64.Type}} )
+				in
+				    Typed
+
+	annotation PBI_ResultType = Table

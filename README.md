@@ -7,7 +7,7 @@
 
 **Solution.** A tested star schema built with dbt on DuckDB over about 100,000 real Olist orders, a three-page Power BI report with 23 DAX measures on top of it, and a Streamlit dashboard.
 
-**Power BI:** [download `OlistEntregas.pbix`](https://github.com/DiegoTDDD/olist-analytics/raw/main/powerbi/OlistEntregas.pbix) or open [`powerbi/OlistEntregas.pbip`](powerbi/) · **Live dashboard:** https://diegotddd-olist-analytics.streamlit.app · **Design decisions:** [`docs/adr/`](docs/adr/README.md)
+**Power BI:** [download `OlistDeliveries.pbix`](https://github.com/DiegoTDDD/olist-analytics/raw/main/powerbi/OlistDeliveries.pbix) or open [`powerbi/OlistDeliveries.pbip`](powerbi/) · **Live dashboard:** https://diegotddd-olist-analytics.streamlit.app · **Design decisions:** [`docs/adr/`](docs/adr/README.md)
 
 ## Key finding
 
@@ -27,7 +27,7 @@ The business implication: logistics money pays off inside the first week of a de
 
 ## Power BI report
 
-Three pages on the same star schema, in Portuguese, generated as code: [`powerbi/build_pbip.py`](powerbi/build_pbip.py) writes the semantic model (TMDL: tables, relationships, a marked date table, 23 DAX measures) and the report pages (PBIR), and the texts on the pages are computed from the data. CI regenerates the project and fails if it differs from the committed one.
+Three pages on the same star schema, generated as code: [`powerbi/build_pbip.py`](powerbi/build_pbip.py) writes the semantic model (TMDL: tables, relationships, a marked date table, 23 DAX measures) and the report pages (PBIR), and the texts on the pages are computed from the data. CI regenerates the project and fails if it differs from the committed one.
 
 ![Power BI: overview with revenue, orders, ticket, late deliveries and rating](images/powerbi-overview.png)
 
@@ -37,7 +37,7 @@ Three pages on the same star schema, in Portuguese, generated as code: [`powerbi
 
 Measures include revenue, average ticket, year-over-year growth (`SAMEPERIODLASTYEAR`), late-delivery rate, rating on time vs. late, 1-star share, and item-level measures that count each order once (`AVERAGEX` over `VALUES`). The monthly chart shows January 2017 to August 2018 only, through measures, because the months before and after have a handful of orders and a late rate over a dozen orders swings to 0% or 100%.
 
-**To open it:** download [`OlistEntregas.pbix`](https://github.com/DiegoTDDD/olist-analytics/raw/main/powerbi/OlistEntregas.pbix) (17 MB, data included) and open it in Power BI Desktop, or clone the repository and open `powerbi/OlistEntregas.pbip` in Power BI Desktop and refresh. Either way the data comes from the Parquet files committed in [`data/powerbi/`](data/powerbi/); to use a local copy, change the `DataFolder` parameter (Transform data > Edit parameters).
+**To open it:** download [`OlistDeliveries.pbix`](https://github.com/DiegoTDDD/olist-analytics/raw/main/powerbi/OlistDeliveries.pbix) (17 MB, data included) and open it in Power BI Desktop, or clone the repository and open `powerbi/OlistDeliveries.pbip` in Power BI Desktop and refresh. Either way the data comes from the Parquet files committed in [`data/powerbi/`](data/powerbi/); to use a local copy, change the `DataFolder` parameter (Transform data > Edit parameters).
 
 ## Dashboard
 
@@ -154,7 +154,7 @@ olist-analytics/
 ├── load_data.py            # Loads the raw CSVs into DuckDB (in full, or --as-of a day)
 ├── export_marts.py         # fct_orders -> data/marts/fct_orders.parquet for the dashboard
 ├── export_powerbi.py       # the six star-schema tables -> data/powerbi/*.parquet
-├── powerbi/                # Power BI project (OlistEntregas.pbip) and its generator, build_pbip.py
+├── powerbi/                # Power BI project (OlistDeliveries.pbip) and its generator, build_pbip.py
 ├── dashboard.py            # Streamlit dashboard (reads data/marts/)
 ├── data/marts/             # Committed export the dashboard reads
 ├── data/powerbi/           # Committed export the Power BI report reads
