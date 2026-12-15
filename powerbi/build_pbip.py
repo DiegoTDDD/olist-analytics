@@ -18,6 +18,7 @@ import os
 import shutil
 import uuid
 from pathlib import Path
+from typing import Any
 
 HERE = Path(__file__).resolve().parent
 NAME = "OlistEntregas"
@@ -48,8 +49,11 @@ def guid(seed: str) -> str:
 
 # ---------------------------------------------------------------- semantic model
 
+# (name, source column or DAX, dataType, formatString or None, extra props)
+Column = tuple[str, str, str, str | None, dict[str, Any]]
+
 # table -> (parquet file, [(column name, source column, dataType, formatString or None, extra props)])
-TABLES = {
+TABLES: dict[str, tuple[str, list[Column]]] = {
     "Pedidos": ("fct_orders", [
         ("ID do pedido", "order_id", "string", None, {}),
         ("ID do cliente", "customer_id", "string", None, {"isHidden": True}),
@@ -119,7 +123,7 @@ M_TYPES = {"string": "type text", "dateTime": "type date", "decimal": "Currency.
            "boolean": "type logical", "double": "type number"}  # fmt: skip
 
 # table -> [(name, DAX, dataType, formatString, extra props)]
-CALC_COLUMNS = {
+CALC_COLUMNS: dict[str, list[Column]] = {
     "Pedidos": [
         ("Faixa de atraso", """
 VAR d = Pedidos[Dias de atraso]
@@ -510,7 +514,7 @@ class Page:
         })  # fmt: skip
 
     def chart(self, key, x, y, w, h, vtype, title, roles: dict, sort=None, objects=None, filters=None):
-        query = {"queryState": {role: {"projections": ps} for role, ps in roles.items()}}
+        query: dict[str, Any] = {"queryState": {role: {"projections": ps} for role, ps in roles.items()}}
         if sort:
             kind, table, prop, direction = sort
             query["sortDefinition"] = {"sort": [{"field": field(kind, table, prop), "direction": direction}],
@@ -706,8 +710,8 @@ def stats_from_data() -> dict:
     folder = (HERE.parent / "data" / "powerbi").as_posix()
     con = duckdb.connect()
     o = f"'{folder}/fct_orders.parquet'"
-    n, first, last = con.execute(f"select count(*), min(purchase_date), max(purchase_date) from {o}").fetchone()
-    late = con.execute(f"select avg(is_delayed::int) from {o} where status = 'delivered'").fetchone()[0]
+    n, first, last = con.execute(f"select count(*), min(purchase_date), max(purchase_date) from {o}").fetchall()[0]
+    late = con.execute(f"select avg(is_delayed::int) from {o} where status = 'delivered'").fetchall()[0][0]
     by_day = dict(con.execute(
         f"select least(greatest(delay_days, 0), 11), avg(review_score) from {o} "
         "where status = 'delivered' and delay_days is not null group by 1"

@@ -96,7 +96,7 @@ def load(
             f"CREATE OR REPLACE TABLE {name} AS "
             f"SELECT *, TIMESTAMP '{stamp.isoformat(sep=' ')}' AS _loaded_at FROM ({query})"
         )
-        rows = con.execute(f"SELECT count(*) FROM {name}").fetchone()[0]
+        rows = con.execute(f"SELECT count(*) FROM {name}").fetchall()[0][0]
         log.info("table created: %-36s %9d rows", name, rows)
     con.close()
     return order

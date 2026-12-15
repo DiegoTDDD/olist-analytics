@@ -30,7 +30,7 @@ def export(database: Path = DATABASE, target: Path = EXPORT) -> int:
         f"TO '{target.as_posix()}' "
         "(FORMAT PARQUET, COMPRESSION ZSTD)"
     )
-    rows = con.execute(f"SELECT COUNT(*) FROM '{target.as_posix()}'").fetchone()[0]
+    rows = con.execute(f"SELECT COUNT(*) FROM '{target.as_posix()}'").fetchall()[0][0]
     con.close()
     return rows
 

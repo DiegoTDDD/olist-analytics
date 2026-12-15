@@ -54,7 +54,7 @@ def export(database: Path = DATABASE, target: Path = TARGET) -> dict[str, int]:
         path = (target / f"{table}.parquet").as_posix()
         query = f"{select(con, table)} ORDER BY {key}"
         con.execute(f"COPY ({query}) TO '{path}' (FORMAT PARQUET, COMPRESSION ZSTD)")
-        rows[table] = con.execute(f"SELECT COUNT(*) FROM '{path}'").fetchone()[0]
+        rows[table] = con.execute(f"SELECT COUNT(*) FROM '{path}'").fetchall()[0][0]
     con.close()
     return rows
 

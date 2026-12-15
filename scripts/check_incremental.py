@@ -41,9 +41,9 @@ def differences(a: Path, b: Path, table: str) -> tuple[int, int, int]:
     con = duckdb.connect()
     con.execute(f"ATTACH '{a}' AS inc (READ_ONLY)")
     con.execute(f"ATTACH '{b}' AS full_ (READ_ONLY)")
-    only_inc = con.execute(f"SELECT count(*) FROM (FROM inc.{table} EXCEPT ALL FROM full_.{table})").fetchone()[0]
-    only_full = con.execute(f"SELECT count(*) FROM (FROM full_.{table} EXCEPT ALL FROM inc.{table})").fetchone()[0]
-    rows = con.execute(f"SELECT count(*) FROM full_.{table}").fetchone()[0]
+    only_inc = con.execute(f"SELECT count(*) FROM (FROM inc.{table} EXCEPT ALL FROM full_.{table})").fetchall()[0][0]
+    only_full = con.execute(f"SELECT count(*) FROM (FROM full_.{table} EXCEPT ALL FROM inc.{table})").fetchall()[0][0]
+    rows = con.execute(f"SELECT count(*) FROM full_.{table}").fetchall()[0][0]
     con.close()
     return rows, only_inc, only_full
 
@@ -62,7 +62,7 @@ def main(argv: list[str] | None = None) -> None:
         before = 0
         if i:
             con = duckdb.connect(str(incremental), read_only=True)
-            before = con.execute("SELECT max(source_updated_at) FROM fct_orders").fetchone()[0]
+            before = con.execute("SELECT max(source_updated_at) FROM fct_orders").fetchall()[0][0]
             con.close()
         dbt(incremental, "build")
         fresh = work / f"full_{i}.duckdb"
@@ -71,7 +71,7 @@ def main(argv: list[str] | None = None) -> None:
         con = duckdb.connect(str(incremental), read_only=True)
         rebuilt = con.execute(
             "SELECT count(*) FROM fct_orders WHERE source_updated_at > ? - interval 3 day", [before]
-        ).fetchone()[0] if i else None
+        ).fetchall()[0][0] if i else None
         con.close()
         for table in TABLES:
             rows, only_inc, only_full = differences(incremental, fresh, table)
