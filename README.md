@@ -91,7 +91,7 @@ The `delay_days` measure (actual delivery date minus the estimated date) is the 
 The tests have caught two real bugs:
 
 - **Averaging multiple reviews produced fractional scores.** Fixed by keeping the most recent review ([ADR 0002](docs/adr/0002-latest-review-per-order.md)).
-- **`is_delayed` compared timestamps against a promise stored as midnight.** That flagged 1,292 orders delivered on the promised day as late and inflated the dashboard's "% delayed" from 6.6% to 7.9% ([ADR 0003](docs/adr/0003-late-means-a-later-calendar-day.md)).
+- **`is_delayed` compared timestamps against a promise stored as midnight.** That flagged 1,292 orders delivered on the promised day as late and inflated the share of late deliveries from 6.8% to 8.1% ([ADR 0003](docs/adr/0003-late-means-a-later-calendar-day.md)).
 
 ## Incremental models and freshness
 

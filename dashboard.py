@@ -33,14 +33,16 @@ kpis = load("""
     select
         count(*) as total_orders,
         round(avg(review_score), 2) as avg_score,
-        round(100.0 * sum(case when is_delayed then 1 else 0 end) / count(*), 1) as pct_delayed
+        -- late share of delivered orders, the same base as the Power BI report
+        round(100.0 * count(*) filter (where status = 'delivered' and is_delayed)
+              / count(*) filter (where status = 'delivered'), 1) as pct_delayed
     from fct_orders
 """)
 
 c1, c2, c3 = st.columns(3)
 c1.metric("Total orders", f"{int(kpis.total_orders[0]):,}")
 c2.metric("Avg. review score", kpis.avg_score[0])
-c3.metric("% delayed", f"{kpis.pct_delayed[0]}%")
+c3.metric("Late deliveries", f"{kpis.pct_delayed[0]}%", help="Share of delivered orders that arrived after the promised day")
 
 st.divider()
 
