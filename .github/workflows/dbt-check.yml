@@ -46,7 +46,7 @@ jobs:
       - name: Install the dashboard and dbt requirements
         run: |
           python -m pip install --upgrade pip
-          pip install -r requirements-dbt.txt ruff pytest mypy==2.3.1
+          pip install -r requirements-dbt.txt ruff pytest mypy==2.3.1 pytest-cov==7.1.0
           pip check
 
       - name: Lint the Python code
@@ -55,7 +55,7 @@ jobs:
         run: mypy
 
       - name: Unit tests (the replay load)
-        run: pytest -q
+        run: pytest -q --cov --cov-report=term
 
       - name: "README step 1: download and verify the nine CSV files"
         run: scripts/download_data.sh

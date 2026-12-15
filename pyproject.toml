@@ -7,6 +7,14 @@ requires-python = ">=3.11"
 license = { text = "MIT" }
 authors = [{ name = "Diego Alves" }]
 
+[tool.coverage.run]
+source = ["."]
+branch = true
+omit = ["tests/*", "*/tests/*", ".github/*", "scripts/*", "dashboard.py"]
+
+[tool.coverage.report]
+skip_covered = true
+
 [tool.mypy]
 python_version = "3.11"
 files = ["dashboard.py", "export_marts.py", "export_powerbi.py", "load_data.py", "olist_dbt", "powerbi", "scripts"]
