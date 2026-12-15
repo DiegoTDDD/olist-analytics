@@ -20,13 +20,13 @@
                 "Measure": {
                   "Expression": {
                     "SourceRef": {
-                      "Entity": "Measures"
+                      "Entity": "Metrics"
                     }
                   },
                   "Property": "% late"
                 }
               },
-              "queryRef": "Measures.% late",
+              "queryRef": "Metrics.% late",
               "nativeQueryRef": "% late",
               "displayName": "Late deliveries"
             }
@@ -52,7 +52,7 @@
             "fontSize": {
               "expr": {
                 "Literal": {
-                  "Value": "26.0D"
+                  "Value": "22.0D"
                 }
               }
             },
@@ -66,7 +66,7 @@
             "labelDisplayUnits": {
               "expr": {
                 "Literal": {
-                  "Value": "0.0D"
+                  "Value": "1.0D"
                 }
               }
             }

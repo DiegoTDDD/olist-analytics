@@ -28,11 +28,12 @@ table Products
 
 		annotation SummarizationSetBy = User
 
-	column Category
+	column 'Category (English source)'
 		dataType: string
-		lineageTag: 85a057a5-9956-5006-b7d2-1754bdf717a1
+		lineageTag: 30bdf173-67e0-5ee7-9e5a-20a610f30a2e
 		summarizeBy: none
 		sourceColumn: category_name_english
+		isHidden
 
 		annotation SummarizationSetBy = User
 
@@ -78,6 +79,26 @@ table Products
 		lineageTag: e2527cbf-0726-5999-9bf9-839ea9657ef2
 		summarizeBy: sum
 		sourceColumn: product_photos_qty
+
+		annotation SummarizationSetBy = User
+
+	column Category = ```
+		VAR src = Products[Category source]
+		VAR eng =
+		    SWITCH (
+		        TRUE (),
+		        ISBLANK ( src ), "uncategorized",
+		        src = "pc_gamer", "gaming_pc",
+		        src = "portateis_cozinha_e_preparadores_de_alimentos", "portable_kitchen_and_food_preparers",
+		        ISBLANK ( Products[Category (English source)] ), src,
+		        Products[Category (English source)]
+		    )
+		VAR raw = SUBSTITUTE ( eng, "_", " " )
+		RETURN UPPER ( LEFT ( raw, 1 ) ) & MID ( raw, 2, LEN ( raw ) )
+		```
+		dataType: string
+		lineageTag: 61e8bad1-2350-51d4-88b4-22ee2a9b7be9
+		summarizeBy: none
 
 		annotation SummarizationSetBy = User
 

@@ -93,7 +93,7 @@ TABLES: dict[str, tuple[str, list[Column]]] = {
         ("Product ID", "product_id", "string", None, {"isHidden": True}),
         ("Category source", "product_category_name", "string", None, {"isHidden": True}),
         ("Category (Portuguese)", "category_name_pt", "string", None, {"isHidden": True}),
-        ("Category", "category_name_english", "string", None, {}),
+        ("Category (English source)", "category_name_english", "string", None, {"isHidden": True}),
         ("Weight (g)", "product_weight_g", "int64", "#,0", {}),
         ("Length (cm)", "product_length_cm", "int64", "0", {}),
         ("Height (cm)", "product_height_cm", "int64", "0", {}),
@@ -140,6 +140,23 @@ RETURN
 VAR d = Orders[Days late]
 RETURN SWITCH ( TRUE (), ISBLANK ( d ), 99, d <= 0, 0, d >= 11, 11, d )""", "int64", "0",
          {"isHidden": True, "summarizeBy": "none"}),
+    ],
+    "Products": [
+        # The English names come as "health_beauty": shown as "Health beauty". Olist's translation file
+        # has no entry for two categories, and 610 products have no category at all.
+        ("Category", """
+VAR src = Products[Category source]
+VAR eng =
+    SWITCH (
+        TRUE (),
+        ISBLANK ( src ), "uncategorized",
+        src = "pc_gamer", "gaming_pc",
+        src = "portateis_cozinha_e_preparadores_de_alimentos", "portable_kitchen_and_food_preparers",
+        ISBLANK ( Products[Category (English source)] ), src,
+        Products[Category (English source)]
+    )
+VAR raw = SUBSTITUTE ( eng, "_", " " )
+RETURN UPPER ( LEFT ( raw, 1 ) ) & MID ( raw, 2, LEN ( raw ) )""", "string", None, {}),
     ],
     "Calendar": [
         ("Year-month", "'Calendar'[Year] * 100 + 'Calendar'[Month number]", "int64", "0",
@@ -301,7 +318,7 @@ def table_tmdl(table: str) -> str:
 
 
 def measures_tmdl() -> str:
-    lines = ["table Measures", f"\tlineageTag: {guid('t/Measures')}", ""]
+    lines = ["table Metrics", f"\tlineageTag: {guid('t/Metrics')}", ""]
     for name, dax, fmt, folder, desc in MEASURES:
         lines.append(f"\t/// {desc}")
         lines.append(f"\tmeasure {q(name)} ={dax_block(dax, chr(9))}")
@@ -314,13 +331,13 @@ def measures_tmdl() -> str:
         "\tcolumn Column",
         "\t\tdataType: string",
         "\t\tisHidden",
-        f"\t\tlineageTag: {guid('c/Measures/Column')}",
+        f"\t\tlineageTag: {guid('c/Metrics/Column')}",
         "\t\tsummarizeBy: none",
         "\t\tsourceColumn: [Column]",
         "",
         "\t\tannotation SummarizationSetBy = Automatic",
         "",
-        "\tpartition Measures = calculated",
+        "\tpartition Metrics = calculated",
         "\t\tmode: import",
         '\t\tsource = ROW ( "Column", "" )',
         "",
@@ -356,7 +373,7 @@ def build_model(root: Path) -> None:
     })  # fmt: skip
     d = sm / "definition"
     write(d / "database.tmdl", "database\n\tcompatibilityLevel: 1600\n")
-    all_tables = list(TABLES) + ["Measures"]
+    all_tables = list(TABLES) + ["Metrics"]
     write(d / "model.tmdl", "\n".join([
         "model Model",
         "\tculture: en-US",
@@ -387,7 +404,7 @@ def build_model(root: Path) -> None:
     write(d / "cultures" / "en-US.tmdl", "cultureInfo en-US\n")
     for t in TABLES:
         write(d / "tables" / f"{t}.tmdl", table_tmdl(t))
-    write(d / "tables" / "Measures.tmdl", measures_tmdl())
+    write(d / "tables" / "Metrics.tmdl", measures_tmdl())
     rel = []
     for ft, fc, tt, tc in RELATIONSHIPS:
         rel += [f"relationship {guid('r/' + ft + fc)}", f"\tfromColumn: {q(ft)}.{q(fc)}", f"\ttoColumn: {q(tt)}.{q(tc)}", ""]
@@ -424,7 +441,7 @@ def proj(kind: str, table: str, prop: str, label: str | None = None) -> dict:
 
 
 def M(prop: str, label: str | None = None) -> dict:
-    return proj("Measure", "Measures", prop, label)
+    return proj("Measure", "Metrics", prop, label)
 
 
 def C(table: str, prop: str, label: str | None = None) -> dict:
@@ -484,13 +501,13 @@ class Page:
             "drillFilterOtherVisuals": True,
         })  # fmt: skip
 
-    def card(self, key, x, y, w, h, measure: str, label: str, value_color: str = INK, units: float = 0.0):
-        """units: 0 = automatic (16 Mi), 1 = none (99.441)."""
+    def card(self, key, x, y, w, h, measure: str, label: str, value_color: str = INK, units: float = 1.0):
+        """units: 1 = none, so values never carry a locale-dependent suffix such as "Mi"."""
         self.add(key, x, y, w, h, {
             "visualType": "card",
             "query": {"queryState": {"Values": {"projections": [M(measure, label)]}}},
             "objects": {
-                "labels": [{"properties": {"color": color(value_color), "fontSize": lit(26.0),
+                "labels": [{"properties": {"color": color(value_color), "fontSize": lit(22.0),
                                            "fontFamily": lit("Segoe UI Semibold"), "labelDisplayUnits": lit(units)}}],
                 "categoryLabels": [{"properties": {"show": lit(True), "color": color(MUTED), "fontSize": lit(10.0)}}],
             },
@@ -548,7 +565,7 @@ def axis_objects(fill: str, line: str | None = None, labels: bool = True, legend
         "valueAxis": [{"properties": {"show": lit(False), "gridlineShow": lit(False), "showAxisTitle": lit(False),
                                       "secShowAxisTitle": lit(False), "secLabelColor": color(MUTED)}}],
         "labels": [{"properties": {"show": lit(labels), "color": color(INK), "fontSize": lit(9.0),
-                                   "labelOverflow": lit(True)}}],
+                                   "labelOverflow": lit(True), "labelDisplayUnits": lit(1.0)}}],
         "legend": [{"properties": {"show": lit(legend), "position": lit("Top"), "labelColor": color(MUTED)}}],
     }
     if line:
@@ -568,18 +585,18 @@ def build_pages(stats: dict) -> list[Page]:
              ("Average order value", "Average order value", INK), ("% late", "Late deliveries", AMBER),
              ("Average rating", "Average rating (1 to 5)", TEAL)]  # fmt: skip
     for i, (m, label, col) in enumerate(cards):
-        p1.card(f"card{i}", 24 + i * 248, 92, 236, 96, m, label, col, units=1.0 if m == "Orders (count)" else 0.0)
+        p1.card(f"card{i}", 24 + i * 248, 92, 236, 96, m, label, col)
     p1.chart("monthly", 24, 204, 812, 500, "lineClusteredColumnComboChart",
              "Revenue by month (columns) and late deliveries (line)",
              {"Category": [C("Calendar", "Month")], "Y": [M("Revenue (full months)", "Revenue")],
               "Y2": [M("% late (full months)", "% late")]},
              sort=("Column", "Calendar", "Month", "Ascending"),
              objects={**axis_objects(NAVY, line=AMBER, labels=False, legend=True),
-                      "dataPoint": [{"properties": {"fill": color(NAVY)}, "selector": {"metadata": "Measures.Revenue (full months)"}},
-                                    {"properties": {"fill": color(AMBER)}, "selector": {"metadata": "Measures.% late (full months)"}}]})  # fmt: skip
+                      "dataPoint": [{"properties": {"fill": color(NAVY)}, "selector": {"metadata": "Metrics.Revenue (full months)"}},
+                                    {"properties": {"fill": color(AMBER)}, "selector": {"metadata": "Metrics.% late (full months)"}}]})  # fmt: skip
     p1.chart("states", 848, 204, 408, 500, "clusteredBarChart", "Revenue by customer state",
              {"Category": [C("Customers", "State")], "Y": [M("Revenue")]},
-             sort=("Measure", "Measures", "Revenue", "Descending"), objects=axis_objects(TEAL))
+             sort=("Measure", "Metrics", "Revenue", "Descending"), objects=axis_objects(TEAL))
 
     p2 = Page("delay", "Delay and rating")
     p2.text("title", 24, 10, 1232, 80, [
@@ -592,15 +609,15 @@ def build_pages(stats: dict) -> list[Page]:
               "Y2": [M("% 1-star (delivered)", "% 1-star")]},
              sort=("Column", "Orders", "Delay band", "Ascending"),
              objects={**axis_objects(TEAL, line=AMBER, labels=True, legend=True),
-                      "dataPoint": [{"properties": {"fill": color(TEAL)}, "selector": {"metadata": "Measures.Average rating (delivered)"}},
-                                    {"properties": {"fill": color(AMBER)}, "selector": {"metadata": "Measures.% 1-star (delivered)"}}]})  # fmt: skip
+                      "dataPoint": [{"properties": {"fill": color(TEAL)}, "selector": {"metadata": "Metrics.Average rating (delivered)"}},
+                                    {"properties": {"fill": color(AMBER)}, "selector": {"metadata": "Metrics.% 1-star (delivered)"}}]})  # fmt: skip
     small = [("Late orders", "Late orders", AMBER), ("% late", "Late deliveries", AMBER),
              ("Rating on time", "Rating on time", TEAL), ("Rating when late", "Rating when late", AMBER)]  # fmt: skip
     for i, (m, label, col) in enumerate(small):
         p2.card(f"card{i}", 848 + (i % 2) * 208, 100 + (i // 2) * 102, 200, 94, m, label, col)
     p2.chart("late_states", 848, 304, 408, 400, "clusteredBarChart", "Late deliveries by customer state",
              {"Category": [C("Customers", "State")], "Y": [M("% late")]},
-             sort=("Measure", "Measures", "% late", "Descending"), objects=axis_objects(AMBER))
+             sort=("Measure", "Metrics", "% late", "Descending"), objects=axis_objects(AMBER))
     p2.text("decision", 24, 548, 812, 156, [
         ("What to do about it\n", "13pt", INK, True),
         (stats["decision"] + "\n", "11pt", INK, False),
@@ -616,16 +633,16 @@ def build_pages(stats: dict) -> list[Page]:
     # Light bars with dark labels at the bar end: the longest bar keeps its value (an outside label has
     # no room there and Power BI drops it), and labels that spill past a short bar stay readable.
     cats_objects = axis_objects("#9FB8D6")
-    cats_objects["labels"][0]["properties"].update({"labelPosition": lit("InsideEnd"), "labelDensity": lit(100.0), "labelPrecision": lit(2)})
+    cats_objects["labels"][0]["properties"].update({"labelPosition": lit("InsideEnd"), "labelDensity": lit(100.0), "labelPrecision": lit(0)})
     cats_objects["categoryAxis"][0]["properties"]["maxMarginFactor"] = lit(45.0)
     p3.chart("cats", 24, 92, 520, 612, "clusteredBarChart", "Sales by category",
              {"Category": [C("Products", "Category")], "Y": [M("Sales (items)")]},
-             sort=("Measure", "Measures", "Sales (items)", "Descending"), objects=cats_objects)
+             sort=("Measure", "Metrics", "Sales (items)", "Descending"), objects=cats_objects)
     p3.chart("table", 556, 92, 700, 330, "tableEx", "Categories: sales, delay and rating",
              {"Values": [C("Products", "Category"), M("Sales (items)", "Sales"),
                          M("Orders with the item", "Orders"), M("% late (items)", "Late"),
                          M("Average rating (items)", "Average rating")]},
-             sort=("Measure", "Measures", "Sales (items)", "Descending"),
+             sort=("Measure", "Metrics", "Sales (items)", "Descending"),
              objects={"values": [{"properties": {"fontSize": lit(10.0)}}],
                       "columnHeaders": [{"properties": {"fontSize": lit(10.0), "fontColor": color(MUTED)}}]})  # fmt: skip
     # Seller states as bars: São Paulo has ~70k orders, which squeezed every other state into one corner
@@ -637,7 +654,7 @@ def build_pages(stats: dict) -> list[Page]:
              "Late deliveries by seller state (states with 100+ orders)",
              {"Category": [C("Sellers", "Seller state")], "Y": [M("% late (100+ orders)", "Late")],
               "Tooltips": [M("Orders with the item", "Orders")]},
-             sort=("Measure", "Measures", "% late (100+ orders)", "Descending"), objects=sellers_objects)
+             sort=("Measure", "Metrics", "% late (100+ orders)", "Descending"), objects=sellers_objects)
     return [p1, p2, p3]
 
 
@@ -690,7 +707,9 @@ def build_report(root: Path, stats: dict) -> None:
         "objects": {"outspacePane": [{"properties": {"expanded": lit(False)}}]},
         "settings": {"useStylableVisualContainerHeader": True, "exportDataMode": "AllowSummarized",
                      "defaultDrillFilterOtherVisuals": True, "allowChangeFilterTypes": True,
-                     "useEnhancedTooltips": True, "useDefaultAggregateDisplayName": True},
+                     "useEnhancedTooltips": True, "useDefaultAggregateDisplayName": True,
+                     # Number and date formats follow en-US whatever language Power BI Desktop runs in.
+                     "locale": "en-US"},
     })  # fmt: skip
     pages = build_pages(stats)
     write_json(d / "pages" / "pages.json", {

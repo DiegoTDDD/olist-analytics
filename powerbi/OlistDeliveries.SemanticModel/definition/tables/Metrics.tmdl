@@ -1,5 +1,5 @@
-table Measures
-	lineageTag: fd10c8fb-9b13-5cae-b109-50025ee678cb
+table Metrics
+	lineageTag: fac2fe83-af19-5d8d-99be-f90833eb2dc0
 
 	/// Sum of the amount paid for the orders, all payment methods.
 	measure Revenue = SUM ( Orders[Amount paid] )
@@ -168,13 +168,13 @@ table Measures
 	column Column
 		dataType: string
 		isHidden
-		lineageTag: 7598c3e9-f24c-5946-986c-a478c5a74989
+		lineageTag: 31135747-b057-5f72-9c4c-154cf6abbc62
 		summarizeBy: none
 		sourceColumn: [Column]
 
 		annotation SummarizationSetBy = Automatic
 
-	partition Measures = calculated
+	partition Metrics = calculated
 		mode: import
 		source = ROW ( "Column", "" )
 

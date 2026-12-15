@@ -38,13 +38,13 @@
                 "Measure": {
                   "Expression": {
                     "SourceRef": {
-                      "Entity": "Measures"
+                      "Entity": "Metrics"
                     }
                   },
                   "Property": "Revenue (full months)"
                 }
               },
-              "queryRef": "Measures.Revenue (full months)",
+              "queryRef": "Metrics.Revenue (full months)",
               "nativeQueryRef": "Revenue (full months)",
               "displayName": "Revenue"
             }
@@ -57,13 +57,13 @@
                 "Measure": {
                   "Expression": {
                     "SourceRef": {
-                      "Entity": "Measures"
+                      "Entity": "Metrics"
                     }
                   },
                   "Property": "% late (full months)"
                 }
               },
-              "queryRef": "Measures.% late (full months)",
+              "queryRef": "Metrics.% late (full months)",
               "nativeQueryRef": "% late (full months)",
               "displayName": "% late"
             }
@@ -106,7 +106,7 @@
             }
           },
           "selector": {
-            "metadata": "Measures.Revenue (full months)"
+            "metadata": "Metrics.Revenue (full months)"
           }
         },
         {
@@ -124,7 +124,7 @@
             }
           },
           "selector": {
-            "metadata": "Measures.% late (full months)"
+            "metadata": "Metrics.% late (full months)"
           }
         }
       ],
@@ -236,6 +236,13 @@
               "expr": {
                 "Literal": {
                   "Value": "true"
+                }
+              }
+            },
+            "labelDisplayUnits": {
+              "expr": {
+                "Literal": {
+                  "Value": "1.0D"
                 }
               }
             }

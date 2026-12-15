@@ -34,13 +34,13 @@
                 "Measure": {
                   "Expression": {
                     "SourceRef": {
-                      "Entity": "Measures"
+                      "Entity": "Metrics"
                     }
                   },
                   "Property": "Sales (items)"
                 }
               },
-              "queryRef": "Measures.Sales (items)",
+              "queryRef": "Metrics.Sales (items)",
               "nativeQueryRef": "Sales (items)",
               "displayName": "Sales"
             },
@@ -49,13 +49,13 @@
                 "Measure": {
                   "Expression": {
                     "SourceRef": {
-                      "Entity": "Measures"
+                      "Entity": "Metrics"
                     }
                   },
                   "Property": "Orders with the item"
                 }
               },
-              "queryRef": "Measures.Orders with the item",
+              "queryRef": "Metrics.Orders with the item",
               "nativeQueryRef": "Orders with the item",
               "displayName": "Orders"
             },
@@ -64,13 +64,13 @@
                 "Measure": {
                   "Expression": {
                     "SourceRef": {
-                      "Entity": "Measures"
+                      "Entity": "Metrics"
                     }
                   },
                   "Property": "% late (items)"
                 }
               },
-              "queryRef": "Measures.% late (items)",
+              "queryRef": "Metrics.% late (items)",
               "nativeQueryRef": "% late (items)",
               "displayName": "Late"
             },
@@ -79,13 +79,13 @@
                 "Measure": {
                   "Expression": {
                     "SourceRef": {
-                      "Entity": "Measures"
+                      "Entity": "Metrics"
                     }
                   },
                   "Property": "Average rating (items)"
                 }
               },
-              "queryRef": "Measures.Average rating (items)",
+              "queryRef": "Metrics.Average rating (items)",
               "nativeQueryRef": "Average rating (items)",
               "displayName": "Average rating"
             }
@@ -99,7 +99,7 @@
               "Measure": {
                 "Expression": {
                   "SourceRef": {
-                    "Entity": "Measures"
+                    "Entity": "Metrics"
                   }
                 },
                 "Property": "Sales (items)"

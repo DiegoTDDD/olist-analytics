@@ -20,13 +20,13 @@
                 "Measure": {
                   "Expression": {
                     "SourceRef": {
-                      "Entity": "Measures"
+                      "Entity": "Metrics"
                     }
                   },
                   "Property": "Rating on time"
                 }
               },
-              "queryRef": "Measures.Rating on time",
+              "queryRef": "Metrics.Rating on time",
               "nativeQueryRef": "Rating on time",
               "displayName": "Rating on time"
             }
@@ -52,7 +52,7 @@
             "fontSize": {
               "expr": {
                 "Literal": {
-                  "Value": "26.0D"
+                  "Value": "22.0D"
                 }
               }
             },
@@ -66,7 +66,7 @@
             "labelDisplayUnits": {
               "expr": {
                 "Literal": {
-                  "Value": "0.0D"
+                  "Value": "1.0D"
                 }
               }
             }

@@ -78,7 +78,7 @@ The `delay_days` measure (actual delivery date minus the estimated date) is the 
 
 - **Sources (17):** unique and not-null primary keys on orders, customers, products, sellers and category translations; order items that point at real orders; review scores between 1 and 5. The CSV files themselves are checked against pinned SHA-256 hashes.
 - **Models (21):** unique and not-null keys on every dimension and on the order fact, a watermark on every order for the incremental runs, the relationship from `fct_orders` to `dim_customers`, review scores between 1 and 5, the relationships from every item in `fct_order_items` to its order, product and seller, and a Portuguese display name for every product category.
-- **Seed (3):** `category_names_pt`, the category names shown in the Power BI report (with accents), has one row per category.
+- **Seed (3):** `category_names_pt`, the Portuguese category names with accents kept in `dim_products` next to the English ones the report shows, has one row per category.
 - **Business rules (7 singular tests in `olist_dbt/tests/`):**
   - exactly one fact row per order, so no join duplicates or drops orders;
   - `is_delayed` agrees with `delay_days > 0`;
@@ -167,7 +167,7 @@ olist-analytics/
 ├── olist_dbt/
 │   ├── dbt_project.yml
 │   ├── profiles.yml        # connection profile (no ~/.dbt setup needed)
-│   ├── seeds/              # Portuguese category names for the Power BI report
+│   ├── seeds/              # Portuguese category names with accents
 │   ├── tests/              # singular tests for the business rules
 │   └── models/
 │       ├── staging/        # Cleaned source views (stg_*) and source tests

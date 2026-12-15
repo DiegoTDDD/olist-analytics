@@ -20,13 +20,13 @@
                 "Measure": {
                   "Expression": {
                     "SourceRef": {
-                      "Entity": "Measures"
+                      "Entity": "Metrics"
                     }
                   },
                   "Property": "Average rating"
                 }
               },
-              "queryRef": "Measures.Average rating",
+              "queryRef": "Metrics.Average rating",
               "nativeQueryRef": "Average rating",
               "displayName": "Average rating (1 to 5)"
             }
@@ -52,7 +52,7 @@
             "fontSize": {
               "expr": {
                 "Literal": {
-                  "Value": "26.0D"
+                  "Value": "22.0D"
                 }
               }
             },
@@ -66,7 +66,7 @@
             "labelDisplayUnits": {
               "expr": {
                 "Literal": {
-                  "Value": "0.0D"
+                  "Value": "1.0D"
                 }
               }
             }

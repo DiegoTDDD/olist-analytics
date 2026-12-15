@@ -20,13 +20,13 @@
                 "Measure": {
                   "Expression": {
                     "SourceRef": {
-                      "Entity": "Measures"
+                      "Entity": "Metrics"
                     }
                   },
                   "Property": "Orders (count)"
                 }
               },
-              "queryRef": "Measures.Orders (count)",
+              "queryRef": "Metrics.Orders (count)",
               "nativeQueryRef": "Orders (count)",
               "displayName": "Orders"
             }
@@ -52,7 +52,7 @@
             "fontSize": {
               "expr": {
                 "Literal": {
-                  "Value": "26.0D"
+                  "Value": "22.0D"
                 }
               }
             },

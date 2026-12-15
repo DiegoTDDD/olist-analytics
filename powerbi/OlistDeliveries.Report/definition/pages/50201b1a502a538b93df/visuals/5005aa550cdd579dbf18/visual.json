@@ -38,13 +38,13 @@
                 "Measure": {
                   "Expression": {
                     "SourceRef": {
-                      "Entity": "Measures"
+                      "Entity": "Metrics"
                     }
                   },
                   "Property": "Average rating (delivered)"
                 }
               },
-              "queryRef": "Measures.Average rating (delivered)",
+              "queryRef": "Metrics.Average rating (delivered)",
               "nativeQueryRef": "Average rating (delivered)",
               "displayName": "Average rating"
             }
@@ -57,13 +57,13 @@
                 "Measure": {
                   "Expression": {
                     "SourceRef": {
-                      "Entity": "Measures"
+                      "Entity": "Metrics"
                     }
                   },
                   "Property": "% 1-star (delivered)"
                 }
               },
-              "queryRef": "Measures.% 1-star (delivered)",
+              "queryRef": "Metrics.% 1-star (delivered)",
               "nativeQueryRef": "% 1-star (delivered)",
               "displayName": "% 1-star"
             }
@@ -106,7 +106,7 @@
             }
           },
           "selector": {
-            "metadata": "Measures.Average rating (delivered)"
+            "metadata": "Metrics.Average rating (delivered)"
           }
         },
         {
@@ -124,7 +124,7 @@
             }
           },
           "selector": {
-            "metadata": "Measures.% 1-star (delivered)"
+            "metadata": "Metrics.% 1-star (delivered)"
           }
         }
       ],
@@ -236,6 +236,13 @@
               "expr": {
                 "Literal": {
                   "Value": "true"
+                }
+              }
+            },
+            "labelDisplayUnits": {
+              "expr": {
+                "Literal": {
+                  "Value": "1.0D"
                 }
               }
             }

@@ -16,6 +16,6 @@ ref table Customers
 ref table Products
 ref table Sellers
 ref table Calendar
-ref table Measures
+ref table Metrics
 
 ref cultureInfo en-US
